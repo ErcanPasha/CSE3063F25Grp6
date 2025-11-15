@@ -1,0 +1,13 @@
+# Java build output
+/target/
+
+# Log files
+/logs/
+
+# Data files (index, chunks)
+/data/
+
+# IDE files
+.idea/
+*.iml
+.DS_Store
