@@ -26,7 +26,7 @@ public class KeywordRetriever implements IRetriever {
     public void retrieve(RagContext context) {
         List<String> queryTerms = context.getQueryTerms();
         if (queryTerms == null || queryTerms.isEmpty()) {
-            System.out.println("Uyarı: Sorgu terimi yok, retrieval atlanıyor.");
+            System.out.println("warning: No query term, retrieval skipped.");
             return;
         }
 
@@ -45,7 +45,7 @@ public class KeywordRetriever implements IRetriever {
             }
         }
 
-        // 2. DÖNÜŞTÜRME: Map'ten Hit listesine çevir
+        // 2. Map'ten Hit listesine çevir
         List<Hit> allHits = new ArrayList<>();
         for (Map.Entry<String, Double> entry : scoreMap.entrySet()) {
             String key = entry.getKey();
@@ -54,10 +54,10 @@ public class KeywordRetriever implements IRetriever {
             // Key'i parçala: docId ve chunkId
             String[] parts = key.split("_"); // ["doc1", "5"] gibi
             // Basit bir split, docId içinde _ varsa dikkat etmek gerekir ama şimdilik basit tutuyoruz.
-            // Daha güvenli yol: lastIndexOf kullanmaktır ama proje kapsamında bu yeterli.
+            
             
             // Store'dan gerçek Chunk nesnesini al
-            // (Burada basitlik adına docId içinde _ olmadığını varsayıyoruz)
+            
             Chunk chunk = chunkStore.getChunk(parts[0], Integer.parseInt(parts[1]));
             
             if (chunk != null) {
@@ -65,28 +65,28 @@ public class KeywordRetriever implements IRetriever {
             }
         }
 
-        // 3. SIRALAMA VE EŞİTLİK BOZMA (Tie-Breaking)
+        // 3. ranking and Tie-Breaking
         // Kural: Score (DESC) -> DocId (ASC) -> ChunkId (ASC)
         allHits.sort((h1, h2) -> {
-            // 1. Skor karşılaştırması (Büyük olan öne)
+            // 1. Score compare 
             int scoreCompare = Double.compare(h2.getScore(), h1.getScore());
             if (scoreCompare != 0) return scoreCompare;
 
-            // 2. DocId karşılaştırması (Alfabetik)
+            // 2. DocId compare (Alpha)
             int docCompare = h1.getChunk().getDocId().compareTo(h2.getChunk().getDocId());
             if (docCompare != 0) return docCompare;
 
-            // 3. ChunkId karşılaştırması (Küçük olan öne)
+            // 3. ChunkId compare (Küçük olan öne)
             return Integer.compare(h1.getChunk().getChunkId(), h2.getChunk().getChunkId());
         });
 
-        // 4. FİLTRELEME (Top-K)
+        // 4. filter (Top-K)
         int limit = Math.min(allHits.size(), topK);
         List<Hit> topHits = allHits.subList(0, limit);
 
-        // 5. SONUCU İLET
+        // 5. set the result
         context.setRetrievedHits(topHits);
         
-        System.out.println("Retrieval tamamlandı. Bulunan: " + allHits.size() + ", Seçilen: " + topHits.size());
+        System.out.println("Retrieval is completed. found: " + allHits.size() + ", selected: " + topHits.size());
     }
 }
