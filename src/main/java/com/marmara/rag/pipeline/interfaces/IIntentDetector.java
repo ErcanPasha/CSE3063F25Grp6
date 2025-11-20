@@ -1,3 +1,6 @@
+package com.marmara.rag.interfaces;
+import com.marmara.rag.model.Intent;
+
 public interface IIntentDetector {
     /**
      * Detect the intent of the given question.
