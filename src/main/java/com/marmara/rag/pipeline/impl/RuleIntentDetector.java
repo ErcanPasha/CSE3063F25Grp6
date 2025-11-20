@@ -1,3 +1,6 @@
+package com.marmara.rag.pipeline.impl;
+import com.marmara.rag.model.Intent;
+import com.marmara.rag.interfaces.IIntentDetector;
 import java.util.*;
 
 public class RuleIntentDetector implements IIntentDetector{
@@ -25,7 +28,7 @@ public class RuleIntentDetector implements IIntentDetector{
             }
         }
 
-        Intent best = Intent.UNKNOWN;
+        Intent best = Intent.Unknown;
         int bestScore = 0;
 
         for (var e : scores.entrySet()) {
