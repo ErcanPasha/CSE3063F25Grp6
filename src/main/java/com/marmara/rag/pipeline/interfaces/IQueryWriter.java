@@ -1,4 +1,6 @@
-import java.util.List;
+package com.marmara.rag.model;
+import com.marmara.rag.model.Intent;
+import java.util.*;
 
 public interface IQueryWriter {
 
