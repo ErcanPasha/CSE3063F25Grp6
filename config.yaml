@@ -1,0 +1,23 @@
+intentDetector:
+  type: rule
+  rulesFile: "metadata/intent_keywords.JSON"
+
+queryWriter:
+  type: heuristic
+  stopwords: "metadata/stopwords.JSON"
+  boosters: "metadata/boosters.JSON"
+  maxTerms: 5
+
+retriever:
+  type: keyword
+  indexPath: "metadata/intent_keywords.JSON"
+  chunkStorePath: "metadata/chunks.JSON"
+  topK: 10
+
+reranker:
+  type: simple
+  window: 15
+
+answerAgent:
+  type: template
+  templatePath: "data/answer_template.txt"

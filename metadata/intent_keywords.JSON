@@ -1,0 +1,60 @@
+{
+  "intent_keywords": {
+    "Registration": [
+      "register", "registration", "enroll", "enrollment", "add", "drop",
+      "semester", "course add", "course drop", "withdraw", "withdrawal",
+      "quota", "advisor approval", "credit limit", "ects", "prerequisite",
+      "double major", "minor", "late registration", "internship", "card"
+    ],
+    "StaffLookup": [
+      "staff", "faculty", "professor", "instructor", "teacher", "office",
+      "room", "location", "email", "phone", "contact", "advisor",
+      "department head", "secretary", "research assistant",
+      "haluk rahmi topçuoğlu", "ali fuat alkaya", "borahan tümer",
+      "mustafa ağaoğlu", "murat can ganiz", "ömer korçak",
+      "ali haydar özer", "müjdat soytürk", "mehmet baran",
+      "betül demiröz boz", "fatma corut ergin", "sanem arslan",
+      "kamil erdayandi", "serap korkmaz", "zuhal altuntaş", "zuhal öztürk",
+      "kübra uludağ", "mehmet kaya", "büşra arabacı", "yusuf i̇brahim matur",
+      "semih ay", "rabia eda patoğlu"
+    ],
+    "PolicyFAQ": [
+      "policy", "rule", "regulation", "directive", "exam excuse",
+      "makeup exam", "attendance", "grading", "success", "fail",
+      "letter grade", "evaluation", "discipline", "academic regulation",
+      "exam", "midterm", "final"
+    ],
+    "Course": [
+      "course", "syllabus", "topics", "prerequisite", "credit",
+      "ects", "term", "semester", "curriculum", "program",
+      "lecture", "lab", "description", "hours",
+      "ata121", "mbg1201", "cse1200", "cse1241", "math1001", "phys1101",
+      "phys1103", "trd121", "ata122", "cse1242", "math1002", "math2256",
+      "phys1102", "phys1104", "trd122", "ntexxx", "cse2023", "cse2225",
+      "econ2004", "ee2031", "math2055", "math2059", "cse2246", "cse2138",
+      "cse2260", "ee2032", "stat2253", "cse3000", "cse3215", "cse3033",
+      "cse3055", "cse3063", "ie3081", "cse3038", "cse3044", "cse3048",
+      "cse3264", "ie3235", "com2202", "cse4000", "cse4074", "cse4219",
+      "cse4297", "isg121", "cse4288", "ue", "texxx", "cse4298", "isg122",
+      "ftexxx", "ntexxx", "cse4026", "cse4032", "cse4034", "cse4038",
+      "cse4040", "cse4044", "cse4053", "cse4056", "cse4057", "cse4058",
+      "cse4059", "cse4061", "cse4062", "cse4063", "cse4065", "cse4066",
+      "cse4067", "cse4070", "cse4075", "cse4082", "cse4083", "cse4084",
+      "cse4085", "cse4086", "cse4217", "cse4093", "cse4094", "cse4095",
+      "cse4096", "bioe4072", "che4060", "che4068", "che4080", "ee4056",
+      "ee4062", "enve4062", "enve4063", "ie4055", "ie4087", "me3004",
+      "me3022", "me4018", "me4022", "me4033", "me4051", "mgt4076",
+      "mgt4082", "mgt4084", "mgt4086", "mgt4088", "mse4073", "mse4074",
+      "bus1003", "bus1004", "bus2005", "cas1001", "cas1010", "cas1061",
+      "cas2001", "cas2002", "cas2003", "cas2004", "cas2005", "cas3001",
+      "cas3044", "comm2060", "fnce3003", "hr1013", "hr4001", "hss3002",
+      "ikt1054", "inf1001", "law2004", "man1001", "mgt1021", "mgt3082",
+      "mrk3082", "mrk3084", "nte1002", "nte1003", "nte1004", "nte1006",
+      "nte1008", "nte1010", "nte1011", "nte1012", "nte1013", "nte1014",
+      "nte1015", "nte1016", "ob2040", "ob2041", "ob3043", "soc3082",
+      "yda1001", "yda1002", "yda1003", "yda2001", "ydf1001", "ydf1002",
+      "ydi1004", "ydis1001", "ydis1002"
+    ],
+    "Unknown": []
+  }
+}

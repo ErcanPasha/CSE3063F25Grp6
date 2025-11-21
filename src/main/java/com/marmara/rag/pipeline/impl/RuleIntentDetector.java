@@ -28,6 +28,7 @@ public class RuleIntentDetector implements IIntentDetector{
             }
         }
 
+
         Intent best = Intent.Unknown;
         int bestScore = 0;
 

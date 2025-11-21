@@ -1,0 +1,7 @@
+{
+  "stopwords": [
+    "is", "the", "a", "an", "of", "in", "on", "at", "for", "to", "with",
+    "and", "or", "by", "how", "what", "where", "when", "who", "which", "why",
+    "can", "i", "you"
+  ]
+}
