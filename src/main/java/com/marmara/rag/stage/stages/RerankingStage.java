@@ -13,14 +13,12 @@ public class RerankingStage implements IPipelineStage {
     }
 
     @Override
-    public String getName() {
-        return "Reranking";
+    public void process(RagContext context) {
+        reranker.reranker(context);
     }
 
     @Override
-    public void execute(RagContext ctx) {
-        ctx.setRankedHits(
-                reranker.rerank(ctx.getQuestion(), ctx.getRetrievedHits())
-        );
+    public String name() {
+        return "RerankingStage";
     }
 }

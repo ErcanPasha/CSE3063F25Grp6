@@ -35,7 +35,6 @@ public class RagOrchestrator {
     private final TraceBus traceBus;
     private final Pipeline pipeline;
 
-
     public RagOrchestrator(String configPath) {
         this.configPath = configPath;
         this.config = ConfigLoader.load(configPath);
@@ -55,40 +54,33 @@ public class RagOrchestrator {
 
     /**
      * Pipeline'ta calisacak stage zincirini olusturur.
-     * Burasi tamamen "wiring" (bağlama) katmanı; stage logic'leri baska takimin sorumlulugunda.
+     * Burasi tamamen "wiring" (bağlama) katmanı; stage logic'leri baska takimin
+     * sorumlulugunda.
      */
     private List<IPipelineStage> buildStages(RagConfig config) {
         List<IPipelineStage> stages = new ArrayList<>();
 
-
         // === 1. Intent Detector ===
 
-        Map<Intent, Set<String>> intentKeywords =
-                ConfigDataLoader.loadIntentRules(
-                        resolvePath(config != null && config.intentDetector != null
-                                ? config.intentDetector.rulesFile
-                                : null)
-                );
+        Map<Intent, Set<String>> intentKeywords = ConfigDataLoader.loadIntentRules(
+                resolvePath(config != null && config.intentDetector != null
+                        ? config.intentDetector.rulesFile
+                        : null));
 
         IIntentDetector intentDetector = new RuleIntentDetector(intentKeywords);
         stages.add(new IntentDetectionStage(intentDetector));
 
-
         // === 2. Query Writer ===
 
-        Set<String> stopwords =
-                ConfigDataLoader.loadStopwords(
-                        resolvePath(config != null && config.queryWriter != null
-                                ? config.queryWriter.stopwords
-                                : null)
-                );
+        Set<String> stopwords = ConfigDataLoader.loadStopwords(
+                resolvePath(config != null && config.queryWriter != null
+                        ? config.queryWriter.stopwords
+                        : null));
 
-        Map<Intent, Set<String>> intentBoosters =
-                ConfigDataLoader.loadBoosters(
-                        resolvePath(config != null && config.queryWriter != null
-                                ? config.queryWriter.boosters
-                                : null)
-                );
+        Map<Intent, Set<String>> intentBoosters = ConfigDataLoader.loadBoosters(
+                resolvePath(config != null && config.queryWriter != null
+                        ? config.queryWriter.boosters
+                        : null));
 
         int maxTerms = (config != null && config.queryWriter != null)
                 ? config.queryWriter.maxTerms
@@ -101,15 +93,13 @@ public class RagOrchestrator {
         String indexPath = resolvePath(
                 config != null && config.retriever != null
                         ? config.retriever.indexPath
-                        : null
-        );
+                        : null);
         KeywordIndex keywordIndex = KeywordIndex.fromJson(indexPath);
 
         JsonChunkStore chunkStore = JsonChunkStore.fromJson(
                 resolvePath(config != null && config.retriever != null
                         ? config.retriever.chunkStorePath
-                        : null)
-        );
+                        : null));
 
         int topK = (config != null && config.retriever != null)
                 ? config.retriever.topK
@@ -118,19 +108,17 @@ public class RagOrchestrator {
         IRetriever retriever = new KeywordRetriever(keywordIndex, chunkStore, topK);
         stages.add(new RetrievalStage(retriever));
 
-
         // === 4. Reranker ===
-        // IReranker icin implementation henuz yok. Hazir oldugunda uncomment edilebilir.
-        // IReranker reranker = ...;
-        // stages.add(new RerankingStage(reranker));
+        IReranker reranker = new SimpleReranker(
+                15, // proximity range
+                5.0, // proximity bonus
+                3.0 // title bonus
+        );
+        stages.add(new RerankingStage(reranker));
 
         // === 5. Answer Agent ===
-        // IAnswerAgent icin implementation henuz yok. Hazir oldugunda uncomment edilebilir.
-        // IAnswerAgent answerAgent = ...;
-        // stages.add(new AnswerStage(answerAgent));
-
-
-
+        IAnswerAgent answerAgent = new TemplateAnswerAgent();
+        stages.add(new AnswerStage(answerAgent));
 
         return stages;
     }
@@ -172,7 +160,5 @@ public class RagOrchestrator {
         }
         return new File(baseDir, path).getPath();
     }
-
-
 
 }

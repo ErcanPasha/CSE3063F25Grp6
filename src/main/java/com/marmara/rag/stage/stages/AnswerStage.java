@@ -1,26 +1,24 @@
 package com.marmara.rag.stage.stages;
 
 import com.marmara.rag.core.RagContext;
-import com.marmara.rag.model.Answer;
 import com.marmara.rag.pipeline.interfaces.IAnswerAgent;
 import com.marmara.rag.stage.IPipelineStage;
 
 public class AnswerStage implements IPipelineStage {
 
-    private final IAnswerAgent agent;
+    private final IAnswerAgent answerAgent;
 
-    public AnswerStage(IAnswerAgent agent) {
-        this.agent = agent;
+    public AnswerStage(IAnswerAgent answerAgent) {
+        this.answerAgent = answerAgent;
     }
 
     @Override
-    public String getName() {
-        return "Answer";
+    public void process(RagContext context) {
+        answerAgent.answeragent(context);
     }
 
     @Override
-    public void execute(RagContext ctx) {
-        Answer a = agent.answer(ctx.getQuestion(), ctx.getRankedHits());
-        ctx.setAnswer(a);
+    public String name() {
+        return "AnswerStage";
     }
 }
