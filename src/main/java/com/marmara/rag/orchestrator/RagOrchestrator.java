@@ -17,9 +17,6 @@ import com.marmara.rag.trace.JsonlTraceSink;
 import com.marmara.rag.trace.TraceBus;
 
 import java.io.File;
-import java.io.ObjectInputFilter;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 public class RagOrchestrator {
@@ -32,127 +29,83 @@ public class RagOrchestrator {
     public RagOrchestrator(String configPath) {
         this.configPath = configPath;
         this.config = ConfigLoader.load(configPath);
-
         this.traceBus = new TraceBus();
 
-        String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
-        String logPath = "logs/run-" + timestamp + ".jsonl";
-
-        this.traceBus.addSink(new JsonlTraceSink(logPath));
+        // Log klasörü yoksa oluştur
+        try {
+            File logsDir = new File("logs");
+            if (!logsDir.exists()) {
+                logsDir.mkdirs();
+            }
+            this.traceBus.addSink(new JsonlTraceSink("logs/trace.jsonl"));
+        } catch (Exception e) {
+            System.err.println("[WARN] Log sistemi baslatilamadi: " + e.getMessage());
+        }
 
         List<IPipelineStage> stages = buildStages(config);
-
         this.pipeline = new Pipeline(stages, this.traceBus);
-
     }
 
-    /**
-     * Pipeline'ta calisacak stage zincirini olusturur.
-     * Burasi tamamen "wiring" (bağlama) katmanı; stage logic'leri baska takimin
-     * sorumlulugunda.
-     */
     private List<IPipelineStage> buildStages(RagConfig config) {
         List<IPipelineStage> stages = new ArrayList<>();
 
-        // === 1. Intent Detector ===
+        // 1. Intent
+        String rulesPath = resolvePath(config.intentDetector != null ? config.intentDetector.rulesFile : null);
+        var intentKeywords = ConfigDataLoader.loadIntentRules(rulesPath);
+        stages.add(new IntentDetectionStage(new RuleIntentDetector(intentKeywords)));
 
-        Map<Intent, Set<String>> intentKeywords = ConfigDataLoader.loadIntentRules(
-                resolvePath(config != null && config.intentDetector != null
-                        ? config.intentDetector.rulesFile
-                        : null));
+        // 2. Query Writer
+        String stopwordsPath = resolvePath(config.queryWriter != null ? config.queryWriter.stopwords : null);
+        var stopwords = ConfigDataLoader.loadStopwords(stopwordsPath);
 
-        IIntentDetector intentDetector = new RuleIntentDetector(intentKeywords);
-        stages.add(new IntentDetectionStage(intentDetector));
+        String boostersPath = resolvePath(config.queryWriter != null ? config.queryWriter.boosters : null);
+        var boosters = ConfigDataLoader.loadBoosters(boostersPath);
 
-        // === 2. Query Writer ===
+        int maxTerms = (config.queryWriter != null) ? config.queryWriter.maxTerms : 10;
+        stages.add(new QueryWritingStage(new HeuristicQueryWriter(stopwords, boosters, maxTerms)));
 
-        Set<String> stopwords = ConfigDataLoader.loadStopwords(
-                resolvePath(config != null && config.queryWriter != null
-                        ? config.queryWriter.stopwords
-                        : null));
+        // 3. Retriever (DİNAMİK)
+        String indexPath = resolvePath(config.retriever != null ? config.retriever.indexPath : null);
+        String chunkPath = resolvePath(config.retriever != null ? config.retriever.chunkStorePath : null);
 
-        Map<Intent, Set<String>> intentBoosters = ConfigDataLoader.loadBoosters(
-                resolvePath(config != null && config.queryWriter != null
-                        ? config.queryWriter.boosters
-                        : null));
+        // İndeks dosyası boş olsa bile nesneyi oluşturuyoruz, Retriever içini dolduracak.
+        KeywordIndex keywordIndex = new KeywordIndex();
+        try {
+            // Eğer dosya varsa yükle, yoksa boş başlat
+            if (indexPath != null && new File(indexPath).exists()) {
+                keywordIndex = KeywordIndex.fromJson(indexPath);
+            }
+        } catch (Exception e) {
+            System.out.println("Index yüklenemedi, boş başlatılıyor (Runtime'da dolacak).");
+        }
 
-        int maxTerms = (config != null && config.queryWriter != null)
-                ? config.queryWriter.maxTerms
-                : 10;
+        JsonChunkStore chunkStore = JsonChunkStore.fromJson(chunkPath);
+        int topK = (config.retriever != null) ? config.retriever.topK : 10;
 
-        IQueryWriter queryWriter = new HeuristicQueryWriter(stopwords, intentBoosters, maxTerms);
-        stages.add(new QueryWritingStage(queryWriter));
+        stages.add(new RetrievalStage(new KeywordRetriever(keywordIndex, chunkStore, topK)));
 
-        // === 3. Retriever (Keyword) ===
-        String indexPath = resolvePath(
-                config != null && config.retriever != null
-                        ? config.retriever.indexPath
-                        : null);
-        KeywordIndex keywordIndex = KeywordIndex.fromJson(indexPath);
+        // 4. Reranker
+        stages.add(new RerankingStage(new SimpleReranker(15, 5.0, 3.0)));
 
-        JsonChunkStore chunkStore = JsonChunkStore.fromJson(
-                resolvePath(config != null && config.retriever != null
-                        ? config.retriever.chunkStorePath
-                        : null));
-
-        int topK = (config != null && config.retriever != null)
-                ? config.retriever.topK
-                : 10;
-
-        IRetriever retriever = new KeywordRetriever(keywordIndex, chunkStore, topK);
-        stages.add(new RetrievalStage(retriever));
-
-        // === 4. Reranker ===
-        IReranker reranker = new SimpleReranker(
-                15, // proximity range
-                5.0, // proximity bonus
-                3.0 // title bonus
-        );
-        stages.add(new RerankingStage(reranker));
-
-        // === 5. Answer Agent ===
-        IAnswerAgent answerAgent = new TemplateAnswerAgent();
-        stages.add(new AnswerStage(answerAgent));
+        // 5. Answer
+        stages.add(new AnswerStage(new TemplateAnswerAgent()));
 
         return stages;
     }
 
-    /**
-     * Disaridan tek giris noktasi:
-     * Soru alir, context olusturur, pipeline'i calistirir ve cevabi dondurur.
-     */
     public Answer run(String question) {
         RagContext context = new RagContext(question);
-
-        // Stage listesi su anda Intent + Query + Retrieval asamasini calistiriyor.
         pipeline.run(context);
-
-        // AnswerStage bagli degilse null olabilir.
         return context.getAnswer();
     }
 
-    public RagConfig getConfig() {
-        return config;
-    }
-
-    public String getConfigPath() {
-        return configPath;
-    }
-
     private String resolvePath(String path) {
-        if (path == null || path.isEmpty()) {
-            return null;
-        }
+        if (path == null || path.isEmpty()) return null;
         File p = new File(path);
-        if (p.isAbsolute()) {
-            return path;
-        }
+        if (p.isAbsolute()) return path;
         File cfgFile = new File(configPath);
         File baseDir = cfgFile.getParentFile();
-        if (baseDir == null) {
-            return path;
-        }
+        if (baseDir == null) return path;
         return new File(baseDir, path).getPath();
     }
-
 }

@@ -8,29 +8,29 @@ import java.io.File;
 import java.util.*;
 
 public class JsonChunkStore {
-    // Hızlı erişim için Map kullanıyoruz: "docId_chunkId" -> Chunk
+    // Hızlı erişim için Map: "docId_chunkId" -> Chunk
     private Map<String, Chunk> chunkMap = new HashMap<>();
+
+    // Bu map şu an kullanılmıyor ama yapıyı bozmayalım
     private final Map<String, List<Chunk>> chunksByDoc = new HashMap<>();
 
     public void addChunk(Chunk chunk) {
+        chunkMap.put(chunk.getDocId() + "_" + chunk.getChunkId(), chunk);
         chunksByDoc
                 .computeIfAbsent(chunk.getDocId(), k -> new ArrayList<>())
                 .add(chunk);
     }
 
-
-    // Listeyi Map'e çeviren yardımcı metot (Daha sonra veriyi yüklerken kullanacağız)
-    public void loadChunks(List<Chunk> chunkList) {
-        chunkMap.clear();
-        for (Chunk c : chunkList) {
-            String key = c.getDocId() + "_" + c.getChunkId();
-            chunkMap.put(key, c);
-        }
-    }
-
     public Chunk getChunk(String docId, int chunkId) {
         return chunkMap.get(docId + "_" + chunkId);
     }
+
+    // --- YENİ EKLENEN METOT ---
+    // Retriever'ın tarama yapabilmesi için tüm chunkları veriyoruz
+    public Collection<Chunk> getAllChunks() {
+        return chunkMap.values();
+    }
+    // --------------------------
 
     public static JsonChunkStore fromJson(String path) {
         if (path == null || path.isEmpty()) {
@@ -39,7 +39,6 @@ public class JsonChunkStore {
 
         try {
             ObjectMapper mapper = new ObjectMapper();
-
             List<Chunk> chunkList = mapper.readValue(
                     new File(path),
                     new TypeReference<List<Chunk>>() {}

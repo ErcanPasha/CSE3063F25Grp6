@@ -30,63 +30,91 @@ public class KeywordRetriever implements IRetriever {
             return;
         }
 
-        // 1. SKORLAMA: Her chunk için puanları topla
-        // Key: "docId_chunkId", Value: Toplam Puan
+        // 1. EKSİK KELİMELERİ TARAMA VE İNDEKSE EKLEME (Lazy Indexing)
+        for (String term : queryTerms) {
+            // Eğer bu terim indekste hiç yoksa (null veya boş liste)
+            if (index.getEntries(term).isEmpty()) {
+                System.out.println("[Retriever] Terim indekste yok, chunklar taraniyor: " + term);
+                scanAndIndexTerm(term);
+            }
+        }
+
+        // 2. SKORLAMA (Artık indeks dolu olduğu için normal akış devam eder)
         Map<String, Double> scoreMap = new HashMap<>();
 
         for (String term : queryTerms) {
-            // Bu kelime hangi chunklarda geçiyor?
             List<IndexEntry> entries = index.getEntries(term);
-            
+
             for (IndexEntry entry : entries) {
                 String key = entry.getDocId() + "_" + entry.getChunkId();
-                // Basit Toplama: Mevcut puan + kelime sayısı (tf)
                 scoreMap.put(key, scoreMap.getOrDefault(key, 0.0) + entry.getCount());
             }
         }
 
-        // 2. Map'ten Hit listesine çevir
+        // 3. Map'ten Hit listesine çevir
         List<Hit> allHits = new ArrayList<>();
         for (Map.Entry<String, Double> entry : scoreMap.entrySet()) {
             String key = entry.getKey();
             Double score = entry.getValue();
 
-            // Key'i parçala: docId ve chunkId
-            String[] parts = key.split("_"); // ["doc1", "5"] gibi
-            // Basit bir split, docId içinde _ varsa dikkat etmek gerekir ama şimdilik basit tutuyoruz.
-            
-            
-            // Store'dan gerçek Chunk nesnesini al
-            
-            Chunk chunk = chunkStore.getChunk(parts[0], Integer.parseInt(parts[1]));
-            
-            if (chunk != null) {
-                allHits.add(new Hit(chunk, score));
+            // Güvenli Parçalama
+            int lastUnderscore = key.lastIndexOf("_");
+            if (lastUnderscore == -1) continue;
+
+            String docId = key.substring(0, lastUnderscore);
+            String chunkIdStr = key.substring(lastUnderscore + 1);
+
+            try {
+                int cId = Integer.parseInt(chunkIdStr);
+                Chunk chunk = chunkStore.getChunk(docId, cId);
+                if (chunk != null) {
+                    allHits.add(new Hit(chunk, score));
+                }
+            } catch (Exception e) {
+                System.err.println("Hit oluşturma hatası: " + key);
             }
         }
 
-        // 3. ranking and Tie-Breaking
-        // Kural: Score (DESC) -> DocId (ASC) -> ChunkId (ASC)
+        // 4. Ranking
         allHits.sort((h1, h2) -> {
-            // 1. Score compare 
             int scoreCompare = Double.compare(h2.getScore(), h1.getScore());
             if (scoreCompare != 0) return scoreCompare;
-
-            // 2. DocId compare (Alpha)
             int docCompare = h1.getChunk().getDocId().compareTo(h2.getChunk().getDocId());
             if (docCompare != 0) return docCompare;
-
-            // 3. ChunkId compare (Küçük olan öne)
             return Integer.compare(h1.getChunk().getChunkId(), h2.getChunk().getChunkId());
         });
 
-        // 4. filter (Top-K)
+        // 5. Filtreleme ve Sonuç
         int limit = Math.min(allHits.size(), topK);
-        List<Hit> topHits = allHits.subList(0, limit);
+        context.setRetrievedHits(allHits.subList(0, limit));
 
-        // 5. set the result
-        context.setRetrievedHits(topHits);
-        
-        System.out.println("Retrieval is completed. found: " + allHits.size() + ", selected: " + topHits.size());
+        System.out.println("Retrieval completed. Total hits: " + allHits.size());
+    }
+
+    // Yardımcı Metot: Tek bir kelime için tüm chunkları tarar
+    private void scanAndIndexTerm(String term) {
+        String searchTerm = term.toLowerCase(Locale.ROOT);
+
+        for (Chunk chunk : chunkStore.getAllChunks()) {
+            String text = chunk.getText().toLowerCase(Locale.ROOT);
+
+            int count = countOccurrences(text, searchTerm);
+
+            if (count > 0) {
+                // İndekse ekle
+                IndexEntry entry = new IndexEntry(chunk.getDocId(), chunk.getChunkId(), count);
+                index.addEntry(term, entry);
+            }
+        }
+    }
+
+    private int countOccurrences(String text, String term) {
+        int count = 0;
+        int idx = 0;
+        while ((idx = text.indexOf(term, idx)) != -1) {
+            count++;
+            idx += term.length();
+        }
+        return count;
     }
 }
