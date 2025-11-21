@@ -98,7 +98,13 @@ public class RagOrchestrator {
         stages.add(new QueryWritingStage(queryWriter));
 
         // === 3. Retriever (Keyword) ===
-        KeywordIndex keywordIndex = new KeywordIndex(); // TODO: index JSON eklenince doldur
+        String indexPath = resolvePath(
+                config != null && config.retriever != null
+                        ? config.retriever.indexPath
+                        : null
+        );
+        KeywordIndex keywordIndex = KeywordIndex.fromJson(indexPath);
+
         JsonChunkStore chunkStore = JsonChunkStore.fromJson(
                 resolvePath(config != null && config.retriever != null
                         ? config.retriever.chunkStorePath

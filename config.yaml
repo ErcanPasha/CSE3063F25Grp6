@@ -10,7 +10,7 @@ queryWriter:
 
 retriever:
   type: keyword
-  indexPath: "metadata/intent_keywords.JSON"
+  indexPath: "metadata/keyword_index.JSON"
   chunkStorePath: "metadata/chunks.JSON"
   topK: 10
 
