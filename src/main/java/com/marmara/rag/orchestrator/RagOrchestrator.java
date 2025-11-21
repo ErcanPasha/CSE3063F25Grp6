@@ -17,6 +17,8 @@ import com.marmara.rag.trace.JsonlTraceSink;
 import com.marmara.rag.trace.TraceBus;
 
 import java.io.File;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 public class RagOrchestrator {
@@ -33,11 +35,10 @@ public class RagOrchestrator {
 
         // Log klasörü yoksa oluştur
         try {
-            File logsDir = new File("logs");
-            if (!logsDir.exists()) {
-                logsDir.mkdirs();
-            }
-            this.traceBus.addSink(new JsonlTraceSink("logs/trace.jsonl"));
+            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+            String logPath = "logs/run-" + timestamp + ".jsonl";
+
+            this.traceBus.addSink(new JsonlTraceSink(logPath));
         } catch (Exception e) {
             System.err.println("[WARN] Log sistemi baslatilamadi: " + e.getMessage());
         }
