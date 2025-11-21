@@ -1,10 +1,8 @@
 package com.marmara.rag.pipeline.interfaces;
 
-import com.marmara.rag.model.Hit;
-
-import java.util.List;
+import com.marmara.rag.core.RagContext;
 
 public interface IReranker{
 
-    List<Hit> rerank(String question, List<Hit> retrievedHits);
+    void rerank(RagContext context);
 }

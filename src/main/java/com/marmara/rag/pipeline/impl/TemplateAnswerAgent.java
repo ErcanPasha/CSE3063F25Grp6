@@ -1,8 +1,8 @@
 package com.marmara.rag.pipeline.impl;
 
+import com.marmara.rag.core.RagContext;
 import com.marmara.rag.model.Answer;
 import com.marmara.rag.model.Hit;
-import com.marmara.rag.model.RagContext;
 import com.marmara.rag.pipeline.interfaces.IAnswerAgent;
 
 import java.util.ArrayList;
@@ -11,9 +11,9 @@ import java.util.List;
 public class TemplateAnswerAgent implements IAnswerAgent {
 
     @Override
-    public void answeragent(RagContext context) {
+    public void answer(RagContext context) {
 
-        List<Hit> reranked = context.getRerankedHits();
+        List<Hit> reranked = context.getRankedHits();
         if (reranked == null || reranked.isEmpty()) {
             context.setAnswer(new Answer("No relevant information found.", List.of()));
             System.out.println("[ANSWER] No hits → fallback answer returned.");

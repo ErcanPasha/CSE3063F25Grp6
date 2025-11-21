@@ -13,12 +13,12 @@ public class AnswerStage implements IPipelineStage {
     }
 
     @Override
-    public void process(RagContext context) {
-        answerAgent.answeragent(context);
+    public void execute(RagContext context) {
+        answerAgent.answer(context);
     }
 
     @Override
-    public String name() {
+    public String getName() {
         return "AnswerStage";
     }
 }

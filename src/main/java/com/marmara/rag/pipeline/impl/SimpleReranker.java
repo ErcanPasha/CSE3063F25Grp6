@@ -1,7 +1,7 @@
 package com.marmara.rag.pipeline.impl;
 
+import com.marmara.rag.core.RagContext;
 import com.marmara.rag.model.Hit;
-import com.marmara.rag.model.RagContext;
 import com.marmara.rag.pipeline.interfaces.IReranker;
 
 import java.util.*;
@@ -9,17 +9,23 @@ import java.util.*;
 public class SimpleReranker implements IReranker {
 
     // Recommended default iteration-1 parameters
-    private final int proximityRange = 15;
-    private final double proximityBonus = 5.0;
-    private final double titleBonus = 3.0;
+    private int proximityRange = 15;
+    private double proximityBonus = 5.0;
+    private double titleBonus = 3.0;
+
+    public SimpleReranker(int proximityRange, double proximityBonus, double titleBonus) {
+        this.proximityRange = proximityRange;
+        this.proximityBonus = proximityBonus;
+        this.titleBonus = titleBonus;
+    }
 
     @Override
-    public void reranker(RagContext context) {
+    public void rerank(RagContext context) {
 
         List<Hit> hits = context.getRetrievedHits();
         if (hits == null || hits.isEmpty()) {
             System.out.println("[RERANK] No retrieved hits.");
-            context.setRerankedHits(Collections.emptyList());
+            context.setRankedHits(Collections.emptyList());
             return;
         }
 
@@ -40,14 +46,14 @@ public class SimpleReranker implements IReranker {
                 score += titleBonus;
             }
 
-            h.setFinalScore(score);
+            h.setScore(score);
         }
 
         // -----------------------
         // Deterministic Sorting
         // -----------------------
         reranked.sort((h1, h2) -> {
-            int scoreCompare = Double.compare(h2.getFinalScore(), h1.getFinalScore());
+            int scoreCompare = Double.compare(h2.getScore(), h1.getScore());
             if (scoreCompare != 0)
                 return scoreCompare;
 
@@ -58,7 +64,7 @@ public class SimpleReranker implements IReranker {
             return Integer.compare(h1.getChunk().getChunkId(), h2.getChunk().getChunkId());
         });
 
-        context.setRerankedHits(reranked);
+        context.setRankedHits(reranked);
 
         // -----------------------
         // Minimal output (Iteration-1)
