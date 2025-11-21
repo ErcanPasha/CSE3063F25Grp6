@@ -1,6 +1,6 @@
 package com.marmara.rag.pipeline.impl;
 import com.marmara.rag.model.Intent;
-import com.marmara.rag.interfaces.IQueryWriter;
+import com.marmara.rag.pipeline.interfaces.IQueryWriter;
 import java.util.*;
 
 public class HeuristicQueryWriter implements IQueryWriter {

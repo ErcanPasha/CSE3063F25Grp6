@@ -1,6 +1,6 @@
 package com.marmara.rag.pipeline.interfaces;
 
-import com.marmara.rag.model.RagContext;
+import com.marmara.rag.core.RagContext;
 
 /**
  * Arama stratejileri için ortak arayüz.
