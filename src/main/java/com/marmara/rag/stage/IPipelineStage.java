@@ -1,4 +1,4 @@
-package com.marmara.rag.pipeline.stage;
+package com.marmara.rag.stage;
 
 import com.marmara.rag.core.RagContext;
 

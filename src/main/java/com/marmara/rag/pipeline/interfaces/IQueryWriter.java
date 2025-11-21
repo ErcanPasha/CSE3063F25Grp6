@@ -1,4 +1,4 @@
-package com.marmara.rag.interfaces;
+package com.marmara.rag.pipeline.interfaces;
 import com.marmara.rag.model.Intent;
 import java.util.*;
 

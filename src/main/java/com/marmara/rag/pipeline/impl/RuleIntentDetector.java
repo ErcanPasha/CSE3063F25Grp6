@@ -1,6 +1,6 @@
 package com.marmara.rag.pipeline.impl;
 import com.marmara.rag.model.Intent;
-import com.marmara.rag.interfaces.IIntentDetector;
+import com.marmara.rag.pipeline.interfaces.IIntentDetector;
 import java.util.*;
 
 public class RuleIntentDetector implements IIntentDetector{

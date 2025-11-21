@@ -5,7 +5,7 @@ import com.marmara.rag.data.JsonChunkStore;
 import com.marmara.rag.data.KeywordIndex;
 import com.marmara.rag.model.Chunk;
 import com.marmara.rag.model.Hit;
-import com.marmara.rag.model.RagContext;
+import com.marmara.rag.core.RagContext;
 import com.marmara.rag.pipeline.interfaces.IRetriever;
 
 import java.util.*;
