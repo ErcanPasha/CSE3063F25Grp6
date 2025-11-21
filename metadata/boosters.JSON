@@ -1,0 +1,16 @@
+{
+  "boosters": {
+    "Registration": [
+      "add", "drop", "withdraw", "quota", "advisor approval"
+    ],
+    "StaffLookup": [
+      "office", "email", "phone", "room", "professor"
+    ],
+    "PolicyFAQ": [
+      "attendance", "makeup exam", "grading", "regulation", "exam excuse"
+    ],
+    "Course": [
+      "syllabus", "credit", "ects", "curriculum", "course code"
+    ]
+  }
+}

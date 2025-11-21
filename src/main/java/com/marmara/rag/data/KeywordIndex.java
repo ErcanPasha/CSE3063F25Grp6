@@ -1,5 +1,8 @@
 package com.marmara.rag.data;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -20,4 +23,13 @@ public class KeywordIndex {
     // Getters Setters
     public Map<String, List<IndexEntry>> getIndex() { return index; }
     public void setIndex(Map<String, List<IndexEntry>> index) { this.index = index; }
+
+    public static KeywordIndex fromJson(String path) {
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            return mapper.readValue(new File(path), KeywordIndex.class);
+        } catch (Exception e) {
+            throw new RuntimeException("KeywordIndex JSON yuklenemedi: " + path, e);
+        }
+    }
 }
