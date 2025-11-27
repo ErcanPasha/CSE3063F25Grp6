@@ -1,6 +1,6 @@
 import re
 from typing import Dict, Set, List
-from rag.pipeline.interface import IIntentDetector
+from com.marmara.rag.pipeline.interface import IIntentDetector
 # Intent Enum'ının yerini varsayıyoruz, kendi projene göre düzenleyebilirsin
 # from rag.model.intent import Intent 
 

@@ -1,6 +1,7 @@
-package com.marmara.rag.pipeline.impl;
+package com.marmara.rag.tests;
 
 import com.marmara.rag.model.Intent;
+import com.marmara.rag.pipeline.impl.HeuristicQueryWriter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -19,7 +20,7 @@ public class HeuristicQueryWriterTest {
         stopwords = new HashSet<>(Arrays.asList("the", "is", "on", "in"));
         
         boosters = new HashMap<>();
-        boosters.put(Intent.GENERAL, new HashSet<>(Arrays.asList("university", "campus")));
+        boosters.put(Intent.Unknown, new HashSet<>(Arrays.asList("university", "campus")));
 
         // maxTerms = 5
         writer = new HeuristicQueryWriter(stopwords, boosters, 5);
@@ -27,7 +28,7 @@ public class HeuristicQueryWriterTest {
 
     @Test
     void testStopwordsAreFiltered() {
-        List<String> result = writer.write("The university is on the campus", Intent.GENERAL);
+        List<String> result = writer.write("The university is on the campus", Intent.Unknown);
         
         assertFalse(result.contains("the"));
         assertFalse(result.contains("is"));
@@ -36,7 +37,7 @@ public class HeuristicQueryWriterTest {
 
     @Test
     void testBoostersAreAdded() {
-        List<String> result = writer.write("Where is the library?", Intent.GENERAL);
+        List<String> result = writer.write("Where is the library?", Intent.Unknown);
 
         assertTrue(result.contains("university"));
         assertTrue(result.contains("campus"));
@@ -44,7 +45,7 @@ public class HeuristicQueryWriterTest {
 
     @Test
     void testStemmingWorks() {
-        List<String> result = writer.write("students studying studies", Intent.GENERAL);
+        List<String> result = writer.write("students studying studies", Intent.Unknown);
 
         assertTrue(result.contains("student"));
         assertTrue(result.contains("study"));
@@ -54,7 +55,7 @@ public class HeuristicQueryWriterTest {
     void testMaxTermsLimit() {
         List<String> result = writer.write(
                 "library map course registration building engineering", 
-                Intent.GENERAL
+                Intent.Unknown
         );
 
         assertTrue(result.size() <= 5);
@@ -62,7 +63,7 @@ public class HeuristicQueryWriterTest {
 
     @Test
     void testUniqueTerms() {
-        List<String> result = writer.write("library library library", Intent.GENERAL);
+        List<String> result = writer.write("library library library", Intent.Unknown);
 
         long count = result.stream().filter(term -> term.equals("library")).count();
         assertEquals(1, count);

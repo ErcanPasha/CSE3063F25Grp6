@@ -1,8 +1,8 @@
 # src/rag/tests/test_heuristic_query_writer.py
 
 import pytest
-from rag.pipeline.impl.heuristic_query_writer import HeuristicQueryWriter
-from rag.model.intent import Intent
+from com.marmara.rag.pipeline.impl import HeuristicQueryWriter
+from com.marmara.rag.model.intent import Intent
 
 class MockContext:
     def __init__(self, question, intent):
