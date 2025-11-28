@@ -1,12 +1,11 @@
-# src/rag/pipeline/impl/simple_reranker.py
+# src/main/python/com/marmara/rag/pipeline/impl/SimpleReranker.py
 
 import re
 from typing import List
-from math import inf
 
-from rag.pipeline.interfaces.IReranker import IReranker
-from rag.model.hit import Hit
-from rag.stage.rag_context import RagContext
+from com.marmara.rag.pipeline.interfaces.IReranker import IReranker
+from com.marmara.rag.model.hit import Hit
+from com.marmara.rag.stage import RagContext
 
 
 class SimpleReranker(IReranker):

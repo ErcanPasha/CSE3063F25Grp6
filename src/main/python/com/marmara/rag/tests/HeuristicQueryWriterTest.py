@@ -3,8 +3,8 @@
 import pytest
 from typing import Set, Dict, List
 
-from rag.pipeline.impl.heuristic_query_writer import HeuristicQueryWriter
-from rag.model.intent import Intent
+from com.marmara.rag.pipeline.impl import HeuristicQueryWriter
+from com.marmara.rag.model.intent import Intent
 
 
 class MockContext:

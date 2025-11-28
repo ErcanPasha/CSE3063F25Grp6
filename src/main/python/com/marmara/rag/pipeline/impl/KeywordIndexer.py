@@ -1,9 +1,10 @@
-# src/rag/pipeline/impl/keyword_indexer.py
+# src/main/python/com/marmara/rag/pipeline/impl/KeywordIndexer.py
 
 from typing import List
-from rag.data.data import IndexEntry, JsonChunkStore, KeywordIndex
-from rag.pipeline.interfaces.IIndexer import IIndexer
-from rag.stage.rag_context import RagContext
+
+from com.marmara.rag.data import IndexEntry, JsonChunkStore, KeywordIndex
+from com.marmara.rag.pipeline.interfaces.IIndexer import IIndexer
+from com.marmara.rag.stage import RagContext
 
 
 class KeywordIndexer(IIndexer):

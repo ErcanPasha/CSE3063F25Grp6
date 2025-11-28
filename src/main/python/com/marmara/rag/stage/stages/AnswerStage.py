@@ -1,9 +1,9 @@
 # src/rag/stage/AnswerStage.py
 
 from typing import Any
-from rag.stage.pipeline import IPipelineStage
-from rag.stage.rag_context import RagContext
-from rag.pipeline.interfaces.IAnswerAgent import IAnswerAgent
+from com.marmara.rag.stage.Pipeline import IPipelineStage
+from com.marmara.rag.stage import RagContext
+from com.marmara.rag.pipeline.interfaces.IAnswerAgent import IAnswerAgent
 
 
 class AnswerStage(IPipelineStage):

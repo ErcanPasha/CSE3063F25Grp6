@@ -1,7 +1,7 @@
 # src/rag/pipeline/interfaces/IIndexer.py
 
 from abc import ABC, abstractmethod
-from rag.stage.rag_context import RagContext
+from com.marmara.rag.stage import RagContext
 
 
 class IIndexer(ABC):

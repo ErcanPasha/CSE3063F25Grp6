@@ -1,8 +1,8 @@
 # src/rag/stage/IntentDetectionStage.py
 
-from rag.stage.pipeline import IPipelineStage
-from rag.stage.rag_context import RagContext
-from rag.pipeline.interfaces.IIntentDetector import IIntentDetector
+from com.marmara.rag.stage.Pipeline import IPipelineStage
+from com.marmara.rag.stage import RagContext
+from com.marmara.rag.pipeline.interfaces.IIntentDetector import IIntentDetector
 
 
 class IntentDetectionStage(IPipelineStage):

@@ -2,8 +2,8 @@
 
 from typing import Optional
 
-from rag.stage.pipeline import Pipeline
-from rag.stage.rag_context import RagContext
+from com.marmara.rag.stage import Pipeline
+from com.marmara.rag.stage import RagContext
 
 
 class RagOrchestrator:

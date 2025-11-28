@@ -2,7 +2,7 @@
 
 from abc import ABC, abstractmethod
 from typing import List
-from rag.model.intent import Intent
+from com.marmara.rag.model.intent import Intent
 
 
 class IQueryWriter(ABC):

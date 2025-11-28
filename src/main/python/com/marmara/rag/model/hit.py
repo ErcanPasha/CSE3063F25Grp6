@@ -1,7 +1,8 @@
-# src/rag/model/hit.py
+# src/main/python/com/marmara/rag/model/hit.py
 
 from dataclasses import dataclass
-from rag.model.chunk import Chunk
+
+from com.marmara.rag.model.chunk import Chunk
 
 
 @dataclass

@@ -1,9 +1,10 @@
-# src/rag/pipeline/impl/heuristic_query_writer.py
+# src/main/python/com/marmara/rag/pipeline/impl/HeuristicQueryWriter.py
 
 import re
 from typing import Set, List, Dict, Optional
-from rag.pipeline.interfaces.IQueryWriter import IQueryWriter
-from rag.model.intent import Intent
+
+from com.marmara.rag.pipeline.interfaces.IQueryWriter import IQueryWriter
+from com.marmara.rag.model.intent import Intent
 
 
 class HeuristicQueryWriter(IQueryWriter):
@@ -25,12 +26,10 @@ class HeuristicQueryWriter(IQueryWriter):
         result: List[str] = []
         unique: Dict[str, None] = {}
 
-        # Add intent boosters
         if intent and intent in self.intent_boosters:
             for booster in self.intent_boosters[intent]:
                 unique[booster] = None
 
-        # Tokenize
         tokens = re.split(r"\W+", question.lower())
 
         for token in tokens:
@@ -42,7 +41,6 @@ class HeuristicQueryWriter(IQueryWriter):
             token = self._simple_stem(token)
             unique[token] = None
 
-        # Top-N limit
         for idx, term in enumerate(unique):
             if idx >= self.max_terms:
                 break

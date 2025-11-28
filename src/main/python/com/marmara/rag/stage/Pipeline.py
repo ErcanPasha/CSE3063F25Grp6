@@ -2,7 +2,7 @@
 
 from abc import ABC, abstractmethod
 from typing import List, Optional
-from rag.stage.rag_context import RagContext
+from com.marmara.rag.stage import RagContext
 
 
 class IPipelineStage(ABC):

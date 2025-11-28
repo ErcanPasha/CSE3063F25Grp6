@@ -1,8 +1,9 @@
-# src/rag/model/answer.py
+# src/main/python/com/marmara/rag/model/answer.py
 
 from dataclasses import dataclass
 from typing import List
-from rag.model.hit import Hit
+
+from com.marmara.rag.model.hit import Hit
 
 
 @dataclass

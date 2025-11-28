@@ -2,8 +2,8 @@
 
 from abc import ABC, abstractmethod
 from typing import List
-from rag.stage.rag_context import RagContext
-from rag.model.hit import Hit
+from com.marmara.rag.stage import RagContext
+from com.marmara.rag.model.hit import Hit
 
 
 class IRetriever(ABC):

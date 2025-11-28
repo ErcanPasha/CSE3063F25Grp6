@@ -3,8 +3,8 @@
 import pytest
 from typing import Dict, List, Set
 
-from rag.pipeline.impl.rule_intent_detector import RuleIntentDetector
-from rag.model.intent import Intent
+from com.marmara.rag.pipeline.impl import RuleIntentDetector
+from com.marmara.rag.model.intent import Intent
 
 
 class MockContext:

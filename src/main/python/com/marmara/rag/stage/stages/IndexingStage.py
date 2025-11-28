@@ -1,8 +1,8 @@
 # src/rag/stage/IndexingStage.py
 
-from rag.stage.pipeline import IPipelineStage
-from rag.stage.rag_context import RagContext
-from rag.pipeline.interfaces.IIndexer import IIndexer
+from com.marmara.rag.stage.Pipeline import IPipelineStage
+from com.marmara.rag.stage import RagContext
+from com.marmara.rag.pipeline.interfaces.IIndexer import IIndexer
 
 
 class IndexingStage(IPipelineStage):

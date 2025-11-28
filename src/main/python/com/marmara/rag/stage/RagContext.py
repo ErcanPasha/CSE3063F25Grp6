@@ -2,9 +2,9 @@
 
 from typing import List, Optional
 
-from rag.model.intent import Intent
-from rag.model.hit import Hit
-from rag.model.answer import Answer
+from com.marmara.rag.model.intent import Intent
+from com.marmara.rag.model.hit import Hit
+from com.marmara.rag.model.answer import Answer
 
 
 class RagContext:

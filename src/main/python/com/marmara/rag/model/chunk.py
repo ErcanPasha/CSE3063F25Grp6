@@ -1,4 +1,4 @@
-# src/rag/model/chunk.py
+# src/main/python/com/marmara/rag/model/chunk.py
 
 from dataclasses import dataclass
 from typing import Dict, Any, Optional

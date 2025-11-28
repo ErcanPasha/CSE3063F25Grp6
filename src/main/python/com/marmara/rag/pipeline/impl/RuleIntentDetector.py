@@ -1,9 +1,10 @@
-# src/rag/pipeline/impl/rule_intent_detector.py
+# src/main/python/com/marmara/rag/pipeline/impl/RuleIntentDetector.py
 
 import re
 from typing import Dict, Set, List
-from rag.pipeline.interfaces.IIntentDetector import IIntentDetector
-from rag.model.intent import Intent
+
+from com.marmara.rag.pipeline.interfaces.IIntentDetector import IIntentDetector
+from com.marmara.rag.model.intent import Intent
 
 
 class RuleIntentDetector(IIntentDetector):

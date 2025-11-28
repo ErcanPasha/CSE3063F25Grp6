@@ -1,10 +1,11 @@
-# src/rag/pipeline/impl/keyword_retriever.py
+# src/main/python/com/marmara/rag/pipeline/impl/KeywordRetriever.py
 
 from typing import List, Dict
-from rag.model.hit import Hit
-from rag.pipeline.interfaces.IRetriever import IRetriever
-from rag.data.data import KeywordIndex, JsonChunkStore
-from rag.stage.rag_context import RagContext
+
+from com.marmara.rag.model.hit import Hit
+from com.marmara.rag.pipeline.interfaces.IRetriever import IRetriever
+from com.marmara.rag.data import KeywordIndex, JsonChunkStore
+from com.marmara.rag.stage import RagContext
 
 
 class KeywordRetriever(IRetriever):
@@ -24,15 +25,14 @@ class KeywordRetriever(IRetriever):
             print("warning: No query terms. Retrieval skipped.")
             return
 
-        # 1. Scoring (term frequency based)
         score_map: Dict[str, float] = {}
+
         for term in query_terms:
             entries = self.index.get_entries(term)
             for entry in entries:
                 key = f"{entry.doc_id}_{entry.chunk_id}"
                 score_map[key] = score_map.get(key, 0.0) + entry.count
 
-        # 2. Convert score map → Hit list
         hits: List[Hit] = []
         for key, score in score_map.items():
             doc_id, chunk_id_str = key.rsplit("_", 1)
@@ -44,10 +44,7 @@ class KeywordRetriever(IRetriever):
             except ValueError:
                 continue
 
-        # 3. Sort hits
         hits.sort(key=lambda h: (-h.score, h.chunk.doc_id, h.chunk.chunk_id))
-
-        # 4. Top-k filtering
         context.retrieved_hits = hits[: self.top_k]
 
         print(f"Retrieval completed. Total hits: {len(hits)}")

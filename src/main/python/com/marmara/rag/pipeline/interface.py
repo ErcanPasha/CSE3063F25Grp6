@@ -3,9 +3,9 @@
 from abc import ABC, abstractmethod
 from typing import List, Any
 
-from rag.model.intent import Intent
-from rag.model.hit import Hit
-from rag.stage.rag_context import RagContext
+from com.marmara.rag.model.intent import Intent
+from com.marmara.rag.model.hit import Hit
+from com.marmara.rag.stage import RagContext
 
 
 # 1. Intent Detector Interface

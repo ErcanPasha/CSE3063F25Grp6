@@ -1,4 +1,4 @@
-# src/rag/model/intent.py
+# src/main/python/com/marmara/rag/model/intent.py
 
 from enum import Enum
 

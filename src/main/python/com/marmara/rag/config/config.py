@@ -7,7 +7,7 @@ from typing import Dict, Set, Optional, Any
 from dataclasses import dataclass
 
 # Yeni import (senin Python projesine uygun)
-from rag.model.intent import Intent
+from  com.marmara.rag.model.intent import Intent
 
 
 @dataclass

@@ -5,7 +5,7 @@ import os
 from collections import defaultdict
 from typing import Dict, List, Optional, Any
 
-from rag.model.chunk import Chunk
+from com.marmara.rag.model.chunk import Chunk
 
 
 class IndexEntry:

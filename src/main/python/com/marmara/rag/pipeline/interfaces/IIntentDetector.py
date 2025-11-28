@@ -1,7 +1,7 @@
 # src/rag/pipeline/interfaces/IIntentDetector.py
 
 from abc import ABC, abstractmethod
-from rag.model.intent import Intent
+from com.marmara.rag.model.intent import Intent
 
 
 class IIntentDetector(ABC):
