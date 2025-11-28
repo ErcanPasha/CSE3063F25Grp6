@@ -2,7 +2,7 @@
 
 from com.marmara.rag.stage.Pipeline import IPipelineStage
 from com.marmara.rag.stage import RagContext
-from com.marmara.rag.pipeline.interfaces.IReranker import IReranker
+from com.marmara.rag.pipeline.interfaces import IReranker
 
 
 class RerankingStage(IPipelineStage):

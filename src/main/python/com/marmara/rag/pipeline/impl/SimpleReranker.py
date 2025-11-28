@@ -3,7 +3,7 @@
 import re
 from typing import List
 
-from com.marmara.rag.pipeline.interfaces.IReranker import IReranker
+from com.marmara.rag.pipeline.interfaces import IReranker
 from com.marmara.rag.model.hit import Hit
 from com.marmara.rag.stage import RagContext
 
