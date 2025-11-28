@@ -1,16 +1,17 @@
-import os
-from abc import ABC, abstractmethod
+# src/rag/pipeline/interfaces/IIndexer.py
 
-# Varsayılan importlar (Projenizdeki diğer modüllerden gelmeli)
-# from com.marmara.rag.core import RagContext
-# from com.marmara.rag.data import IndexEntry, JsonChunkStore, KeywordIndex
-# from com.marmara.rag.model import Chunk
+from abc import ABC, abstractmethod
+from rag.stage.rag_context import RagContext
+
 
 class IIndexer(ABC):
     """
-    İndeksleme stratejileri için ortak arayüz.
-    Verilen context içindeki sorgu terimlerini veya gerekli verileri kullanarak indeksi günceller.
+    Interface for index-building strategies.
     """
+
     @abstractmethod
-    def index(self, context):
+    def index(self, context: RagContext) -> None:
+        """
+        Updates or builds index structures using data inside the context.
+        """
         pass

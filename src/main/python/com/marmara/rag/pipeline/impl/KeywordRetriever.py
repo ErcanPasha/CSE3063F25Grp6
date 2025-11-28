@@ -1,57 +1,53 @@
+# src/rag/pipeline/impl/keyword_retriever.py
+
 from typing import List, Dict
-from com.marmara.rag.model import Hit
-# DOĞRU IMPORT BU ŞEKİLDEDİR:
-from com.marmara.rag.pipeline.interface import IRetriever 
+from rag.model.hit import Hit
+from rag.pipeline.interfaces.IRetriever import IRetriever
+from rag.data.data import KeywordIndex, JsonChunkStore
+from rag.stage.rag_context import RagContext
+
 
 class KeywordRetriever(IRetriever):
     """
-    Keyword tabanlı arama motoru.
-    IRetriever arayüzünü implemente eder.
+    Keyword-based retrieval module.
     """
 
-    def __init__(self, index, chunk_store, top_k: int):
-        self.index = index
-        self.chunk_store = chunk_store
-        self.top_k = top_k
+    def __init__(self, index: KeywordIndex, chunk_store: JsonChunkStore, top_k: int):
+        self.index: KeywordIndex = index
+        self.chunk_store: JsonChunkStore = chunk_store
+        self.top_k: int = top_k
 
-    def retrieve(self, context) -> None:
-        query_terms = context.query_terms
-        
+    def retrieve(self, context: RagContext) -> None:
+        query_terms: List[str] = context.query_terms
+
         if not query_terms:
-            print("warning: No query term, retrieval skipped.")
+            print("warning: No query terms. Retrieval skipped.")
             return
-        
-        # 1. SKORLAMA
+
+        # 1. Scoring (term frequency based)
         score_map: Dict[str, float] = {}
         for term in query_terms:
             entries = self.index.get_entries(term)
             for entry in entries:
                 key = f"{entry.doc_id}_{entry.chunk_id}"
-                current_score = score_map.get(key, 0.0)
-                score_map[key] = current_score + entry.count
+                score_map[key] = score_map.get(key, 0.0) + entry.count
 
-        # 2. HIT DÖNÜŞÜMÜ
-        all_hits: List[Hit] = []
+        # 2. Convert score map → Hit list
+        hits: List[Hit] = []
         for key, score in score_map.items():
-            last_underscore = key.rfind("_")
-            if last_underscore == -1: continue
-
-            doc_id = key[:last_underscore]
-            chunk_id_str = key[last_underscore + 1:]
-
+            doc_id, chunk_id_str = key.rsplit("_", 1)
             try:
                 chunk_id = int(chunk_id_str)
                 chunk = self.chunk_store.get_chunk(doc_id, chunk_id)
                 if chunk:
-                    all_hits.append(Hit(chunk, score))
+                    hits.append(Hit(chunk, score))
             except ValueError:
-                pass
+                continue
 
-        # 3. SIRALAMA
-        all_hits.sort(key=lambda h: (-h.score, h.chunk.doc_id, h.chunk.chunk_id))
+        # 3. Sort hits
+        hits.sort(key=lambda h: (-h.score, h.chunk.doc_id, h.chunk.chunk_id))
 
-        # 4. FİLTRELEME
-        limit = min(len(all_hits), self.top_k)
-        context.retrieved_hits = all_hits[:limit]
+        # 4. Top-k filtering
+        context.retrieved_hits = hits[: self.top_k]
 
-        print(f"Retrieval completed. Total hits: {len(all_hits)}")
+        print(f"Retrieval completed. Total hits: {len(hits)}")

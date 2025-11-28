@@ -1,20 +1,17 @@
-from abc import ABC, abstractmethod
-from typing import List, Any
+# src/rag/pipeline/interfaces/IIntentDetector.py
 
-# Tip ipuçları (Type Hinting) için forward reference kullanıyoruz
-# Gerçek kodda döngüsel import hatası almamak için string içinde belirtiyoruz ('RagContext' gibi)
+from abc import ABC, abstractmethod
+from rag.model.intent import Intent
+
 
 class IIntentDetector(ABC):
     """
-    Java: public interface IIntentDetector
+    Interface for intent detection modules.
     """
-    
+
     @abstractmethod
-    def detect(self, question: str):
+    def detect(self, question: str) -> Intent:
         """
-        Detect the intent of the given question.
-        
-        :param question: The user input question.
-        :return: The detected Intent (Enum or String).
+        Determine the user's intent based on the question text.
         """
         pass

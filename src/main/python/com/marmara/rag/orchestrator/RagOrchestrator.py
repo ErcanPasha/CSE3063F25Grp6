@@ -1,18 +1,31 @@
-from com.marmara.rag.stage import Pipeline
-from com.marmara.rag.stage import RagContext 
+# src/rag/orchestrator/rag_orchestrator.py
+
+from typing import Optional
+
+from rag.stage.pipeline import Pipeline
+from rag.stage.rag_context import RagContext
+
 
 class RagOrchestrator:
+    """
+    Orchestrates the full RAG pipeline:
+    1. Creates context
+    2. Executes pipeline
+    3. Returns the final answer
+    """
 
-    # Dependency Injection: Pipeline dışarıda hazırlanıp buraya verilir.
-    def __init__(self, pipeline):
-        self.pipeline = pipeline
+    def __init__(self, pipeline: Pipeline):
+        self.pipeline: Pipeline = pipeline
 
-    def run(self, question):
-        # RagContext oluşturulur
+    def run(self, question: str) -> Optional[str]:
+        """
+        Executes the pipeline end-to-end and returns final answer string.
+        """
+        # Create RagContext
         context = RagContext(question)
-        
-        # Pipeline çalıştırılır
+
+        # Run the pipeline
         self.pipeline.execute(context)
-        
-        # Cevap döndürülür
+
+        # Return final answer
         return context.get_answer()

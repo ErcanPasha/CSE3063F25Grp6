@@ -1,46 +1,52 @@
 # src/rag/tests/test_rule_intent_detector.py
 
 import pytest
-from com.marmara.rag.pipeline.impl import RuleIntentDetector
-from com.marmara.rag.model.intent import Intent
+from typing import Dict, List, Set
+
+from rag.pipeline.impl.rule_intent_detector import RuleIntentDetector
+from rag.model.intent import Intent
+
 
 class MockContext:
-    def __init__(self, question):
-        self.question = question
-        self.intent = None
+    def __init__(self, question: str):
+        self.question: str = question
+        self.intent: Intent | None = None
 
 
 def test_registration_intent():
     context = MockContext("How can I drop a course?")
+
     detector = RuleIntentDetector({
-        "Registration": ["register", "add", "drop", "enroll"],
-        "StaffLookup": ["staff", "email", "contact"],
-        "PolicyFAQ": ["policy", "guideline", "rules"]
+        Intent.REGISTRATION: {"register", "add", "drop", "enroll"},
+        Intent.STAFF_LOOKUP: {"staff", "email", "contact"},
+        Intent.POLICY_FAQ: {"policy", "guideline", "rules"},
     })
 
-    detected = detector.detect_intent(context)
+    detected = detector.detect(context.question)
     assert detected == Intent.REGISTRATION
 
 
 def test_staff_lookup_intent():
     context = MockContext("Who is the head of Computer Engineering department?")
+
     detector = RuleIntentDetector({
-        "Registration": ["register", "add", "drop", "enroll"],
-        "StaffLookup": ["staff", "email", "contact", "department"],
-        "PolicyFAQ": ["policy", "guideline", "rules"]
+        Intent.REGISTRATION: {"register", "add", "drop", "enroll"},
+        Intent.STAFF_LOOKUP: {"staff", "email", "contact", "department"},
+        Intent.POLICY_FAQ: {"policy", "guideline", "rules"},
     })
 
-    detected = detector.detect_intent(context)
+    detected = detector.detect(context.question)
     assert detected == Intent.STAFF_LOOKUP
 
 
 def test_unknown_intent():
     context = MockContext("Tell me a joke")
+
     detector = RuleIntentDetector({
-        "Registration": ["register", "add", "drop", "enroll"],
-        "StaffLookup": ["staff", "email", "contact"],
-        "PolicyFAQ": ["policy", "guideline", "rules"]
+        Intent.REGISTRATION: {"register", "add", "drop", "enroll"},
+        Intent.STAFF_LOOKUP: {"staff", "email", "contact"},
+        Intent.POLICY_FAQ: {"policy", "guideline", "rules"},
     })
 
-    detected = detector.detect_intent(context)
+    detected = detector.detect(context.question)
     assert detected == Intent.UNKNOWN

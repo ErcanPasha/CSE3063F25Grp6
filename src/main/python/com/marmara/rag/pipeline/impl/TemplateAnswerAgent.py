@@ -1,60 +1,52 @@
-import re
-from typing import List
-# DOĞRU IMPORT:
-from com.marmara.rag.pipeline.interface import IAnswerAgent
-from com.marmara.rag.model import Answer
+# src/rag/pipeline/impl/template_answer_agent.py
+
+from typing import Dict, List
+from rag.pipeline.interfaces.IAnswerAgent import IAnswerAgent
+from rag.model.answer import Answer
+from rag.model.intent import Intent
+from rag.model.hit import Hit
+from rag.stage.rag_context import RagContext
+from rag.data.data import JsonChunkStore
+
 
 class TemplateAnswerAgent(IAnswerAgent):
 
-    def answer(self, context) -> None:
-        # Java'da context.getRankedHits() -> Python'da context.ranked_hits
-        reranked = getattr(context, 'ranked_hits', [])
+    def __init__(self, chunk_store: JsonChunkStore):
+        self.chunk_store: JsonChunkStore = chunk_store
 
-        if not reranked:
+        # Intent → template mapping (birebir Java ile aynı)
+        self.templates: Dict[Intent, str] = {
+            Intent.REGISTRATION: "Registration info:\n\n{content}\n\nSource: {source}",
+            Intent.POLICY_FAQ: "Policy details:\n\n{content}\n\nSource: {source}",
+            Intent.STAFF_LOOKUP: "Staff information:\n\n{content}\n\nSource: {source}",
+            Intent.COURSE: "Course information:\n\n{content}\n\nSource: {source}",
+            Intent.UNKNOWN: "{content}\n\nSource: {source}"
+        }
+
+    def answer(self, context: RagContext) -> None:
+        hits: List[Hit] = context.ranked_hits  # Java: getRankedHits()
+
+        if not hits:
             context.answer = Answer("No relevant information found.", [])
-            print("[ANSWER] No hits -> fallback answer returned.")
             return
 
-        top_hit = reranked[0]
-        chunk_text = top_hit.chunk.text
-        query_terms = getattr(context, 'query_terms', [])
+        # Java: Hit top = hits.get(0)
+        top_hit: Hit = hits[0]
 
-        best_sentence = self._pick_best_sentence(chunk_text, query_terms)
+        # Java: Chunk chunk = top.getChunk()
+        chunk = top_hit.chunk
 
-        # Chunk start/end offset attribute'larının var olduğunu varsayıyoruz
-        # Eğer yoksa 0-0 yazılabilir
-        s_off = getattr(top_hit.chunk, 'start_offset', 0)
-        e_off = getattr(top_hit.chunk, 'end_offset', 0)
+        content: str = chunk.text.strip()
 
-        citation = (f"{top_hit.chunk.doc_id}:"
-                    f"{top_hit.chunk.chunk_id}:"
-                    f"{s_off}-"
-                    f"{e_off}")
+        intent: Intent = context.intent
+        template: str = self.templates.get(intent, self.templates[Intent.UNKNOWN])
 
-        final_text = f"Your answer: {best_sentence}\nSee: {citation}"
-        context.answer = Answer(final_text, [citation])
+        source = f"Document {chunk.doc_id}, Section {chunk.chunk_id}"
 
-        print("[ANSWER] Completed. Final answer generated.")
+        final_text: str = (
+            template
+                .replace("{content}", content)
+                .replace("{source}", source)
+        )
 
-    def _pick_best_sentence(self, text: str, terms: List[str]) -> str:
-        raw_sentences = re.split(r'[.!?]', text)
-        sentences = [s.strip() for s in raw_sentences if s.strip()]
-
-        if not sentences:
-            return ""
-
-        best = sentences[0]
-        best_score = 0
-
-        for s in sentences:
-            score = 0
-            s_lower = s.lower()
-            for term in terms:
-                if term.lower() in s_lower:
-                    score += 1
-            
-            if score > best_score:
-                best_score = score
-                best = s
-
-        return best
+        context.answer = Answer(final_text, hits)

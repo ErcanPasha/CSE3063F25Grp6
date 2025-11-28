@@ -1,60 +1,49 @@
+# src/rag/pipeline/impl/simple_reranker.py
+
 import re
 from typing import List
 from math import inf
 
-# DOĞRU IMPORT:
-from com.marmara.rag.pipeline.interface import IReranker
+from rag.pipeline.interfaces.IReranker import IReranker
+from rag.model.hit import Hit
+from rag.stage.rag_context import RagContext
+
 
 class SimpleReranker(IReranker):
 
     def __init__(self, proximity_range: int = 15, proximity_bonus: float = 5.0, title_bonus: float = 3.0):
-        self.proximity_range = proximity_range
-        self.proximity_bonus = proximity_bonus
-        self.title_bonus = title_bonus
+        self.proximity_range: int = proximity_range
+        self.proximity_bonus: float = proximity_bonus
+        self.title_bonus: float = title_bonus
 
-    def rerank(self, context):
-        # Python portunda context üzerinden verilere erişim (getter/setter yerine doğrudan attribute olabilir)
-        # Eğer context.getRetrievedHits() metodu yoksa context.retrieved_hits kullanılır.
-        # Java kodunuzda getter vardı, burada attribute varsayıyoruz:
-        hits = getattr(context, 'retrieved_hits', [])
-        
+    def rerank(self, context: RagContext) -> None:
+        hits: List[Hit] = getattr(context, "retrieved_hits", [])
+
         if not hits:
-            # context.setRankedHits([])
             context.ranked_hits = []
             return
 
-        # terms = context.getQueryTerms()
-        terms = getattr(context, 'query_terms', [])
+        terms: List[str] = getattr(context, "query_terms", [])
 
-        # Compute new score for each hit
         for hit in hits:
-            text = hit.chunk.text.lower()
-            # Metadata kontrolü
+            text: str = hit.chunk.text.lower()
             meta = hit.chunk.metadata or {}
-            title = str(meta.get("title", "")).lower()
+            title: str = str(meta.get("title", "")).lower()
 
             proximity_score = self.compute_proximity_score(text, terms)
             title_score = self.compute_title_bonus(title, terms)
 
             hit.score += proximity_score + title_score
 
-        # Sort descending by final score
-        hits_sorted = sorted(hits, key=lambda h: h.score, reverse=True)
-        # context.setRankedHits(hits_sorted)
-        context.ranked_hits = hits_sorted
+        context.ranked_hits = sorted(hits, key=lambda h: h.score, reverse=True)
 
     def compute_title_bonus(self, title: str, terms: List[str]) -> float:
         if not title:
             return 0.0
-
-        for term in terms:
-            if term.lower() in title:
-                return self.title_bonus
-
-        return 0.0
+        return self.title_bonus if any(t.lower() in title for t in terms) else 0.0
 
     def compute_proximity_score(self, text: str, terms: List[str]) -> float:
-        positions = []
+        positions: List[int] = []
 
         for t in terms:
             for match in re.finditer(r"\b" + re.escape(t.lower()) + r"\b", text):
@@ -64,12 +53,9 @@ class SimpleReranker(IReranker):
             return 0.0
 
         positions.sort()
-        min_dist = inf
+        min_dist = min(
+            positions[i + 1] - positions[i]
+            for i in range(len(positions) - 1)
+        )
 
-        for i in range(len(positions) - 1):
-            min_dist = min(min_dist, positions[i + 1] - positions[i])
-
-        if min_dist <= self.proximity_range:
-            return self.proximity_bonus
-
-        return 0.0
+        return self.proximity_bonus if min_dist <= self.proximity_range else 0.0

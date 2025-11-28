@@ -2,6 +2,7 @@
 
 from enum import Enum
 
+
 class Intent(Enum):
     REGISTRATION = "Registration"
     STAFF_LOOKUP = "StaffLookup"

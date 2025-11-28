@@ -1,15 +1,18 @@
+# src/rag/pipeline/interfaces/IAnswerAgent.py
+
 from abc import ABC, abstractmethod
-from typing import List, Any
+from typing import Any
+from rag.stage.rag_context import RagContext
+
+
 class IAnswerAgent(ABC):
     """
-    Java: public interface IAnswerAgent
+    Interface for answer-generation components.
     """
 
     @abstractmethod
-    def answer(self, context) -> None:
+    def answer(self, context: RagContext) -> None:
         """
-        Sıralanmış sonuçları kullanarak nihai cevabı üretir.
-        
-        :param context: Pipeline bağlamı (RagContext)
+        Produce the final answer using ranked results in the context.
         """
         pass
