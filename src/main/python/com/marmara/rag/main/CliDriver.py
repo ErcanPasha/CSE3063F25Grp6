@@ -98,7 +98,7 @@ class CliDriver:
         stages.append(IndexingStage(KeywordIndexer(keyword_index, chunk_store)))
         stages.append(RetrievalStage(KeywordRetriever(keyword_index, chunk_store, top_k)))
         stages.append(RerankingStage(SimpleReranker(15, 5.0, 3.0)))
-        stages.append(AnswerStage(AnswerAgent(chunk_store)))
+        stages.append(AnswerStage(TemplateAnswerAgent(chunk_store)))
 
         return Pipeline(stages, trace_bus)
 
