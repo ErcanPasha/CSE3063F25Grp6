@@ -2,11 +2,13 @@
 
 import json
 import os
+import math
 from collections import defaultdict
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Optional, Any, Tuple
 
 from com.marmara.rag.model.chunk import Chunk
 
+# --- KEYWORD INDEX SINIFLARI ---
 
 class IndexEntry:
     """
@@ -86,6 +88,13 @@ class JsonChunkStore:
         key: str = f"{chunk.doc_id}_{chunk.chunk_id}"
         self.chunk_map[key] = chunk
 
+    def get_chunk_by_id(self, unique_id: str) -> Optional[Chunk]:
+        """
+        UnifiedIndex'ten gelen 'docId_chunkId' formatındaki ID'yi karşılar.
+        """
+        # id_map yerine doğrudan chunk_map'e bakmalı
+        return self.chunk_map.get(unique_id)
+    
     def get_chunk(self, doc_id: str, chunk_id: int) -> Optional[Chunk]:
         return self.chunk_map.get(f"{doc_id}_{chunk_id}")
 
@@ -123,3 +132,85 @@ class JsonChunkStore:
 
         except Exception as e:
             raise RuntimeError(f"JsonChunkStore yüklenemedi: {path}") from e
+
+
+# UnifiedIndex.py (Sadece ID ve Vektör)
+import json
+import os
+from typing import Dict, List, Any
+
+class UnifiedIndex:
+    """
+    Tüm arama verilerini (Vector + Keyword) tek bir dosyada tutan yönetici.
+    """
+    
+    # --- HATAYI ÇÖZEN KISIM BURASI ---
+    # Parantez içine 'index_file' parametresini ekliyoruz.
+    def __init__(self, index_file="data/unified_index.json"):
+        self.index_file = index_file
+        # ---------------------------------
+        
+        # Veri Alanları
+        self.idf_map: Dict[str, float] = {}
+        self.vectors: Dict[str, Dict[str, float]] = {} 
+        self.inverted_index: Dict[str, Dict[str, int]] = {}
+        self.is_loaded = False
+
+    def load(self):
+        """Diskteki dosyayı hafızaya yükler."""
+        if self.is_loaded:
+            return
+        
+        # Dosya yoksa veya yol yanlışsa bile çökmemesi için kontrol
+        if os.path.exists(self.index_file):
+            print(f"Unified Index yükleniyor: {self.index_file}...")
+            try:
+                with open(self.index_file, 'r', encoding='utf-8') as f:
+                    data = json.load(f)
+                    self.idf_map = data.get("idf_map", {})
+                    self.vectors = data.get("vectors", {})
+                    self.inverted_index = data.get("inverted_index", {})
+            except Exception as e:
+                print(f"[WARN] İndeks dosyası bozuk veya okunamadı: {e}")
+        else:
+            print(f"[INFO] İndeks dosyası bulunamadı, yeni oluşturulacak: {self.index_file}")
+        
+        self.is_loaded = True
+
+    def save(self):
+        """Hafızadaki veriyi diske kaydeder."""
+        # Klasör yoksa oluştur (FileNotFoundError almamak için)
+        os.makedirs(os.path.dirname(self.index_file), exist_ok=True)
+        
+        data = {
+            "idf_map": self.idf_map,
+            "vectors": self.vectors,
+            "inverted_index": self.inverted_index
+        }
+        print(f"Unified Index kaydediliyor: {self.index_file}")
+        with open(self.index_file, 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False)
+
+    # --- Yardımcı Metodlar (Getter/Setter) ---
+    def add_keyword_entry(self, term: str, key: str, count: int):
+        if term not in self.inverted_index:
+            self.inverted_index[term] = {}
+        self.inverted_index[term][key] = count
+
+    def get_keyword_postings(self, term: str) -> Dict[str, int]:
+        return self.inverted_index.get(term, {})
+
+    def set_idf_map(self, idf_map: Dict[str, float]):
+        self.idf_map = idf_map
+
+    def get_idf_map(self) -> Dict[str, float]:
+        return self.idf_map
+
+    def add_vector(self, doc_id: str, vector: Dict[str, float]):
+        self.vectors[doc_id] = vector
+
+    def has_vector(self, unique_id: str) -> bool:
+        """
+        Belirtilen ID'ye sahip vektörün index'te olup olmadığını kontrol eder.
+        """
+        return unique_id in self.vectors    

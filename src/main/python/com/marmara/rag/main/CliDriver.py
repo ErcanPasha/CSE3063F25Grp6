@@ -1,5 +1,6 @@
 # src/main/python/com/marmara/rag/main/CliDriver.py
 
+from datetime import datetime
 import sys
 import os
 from typing import Optional
@@ -7,14 +8,19 @@ from typing import Optional
 from com.marmara.rag.config.config import ConfigLoader, ConfigDataLoader
 from com.marmara.rag.data import JsonChunkStore, KeywordIndex
 
-from com.marmara.rag.pipeline.impl import RuleIntentDetector
+from com.marmara.rag.pipeline.impl import CosineReranker, RuleIntentDetector, VectorRetriever
 from com.marmara.rag.pipeline.impl import HeuristicQueryWriter
 from com.marmara.rag.pipeline.impl import KeywordRetriever
 from com.marmara.rag.pipeline.impl import SimpleReranker
 from com.marmara.rag.pipeline.impl import TemplateAnswerAgent
 from com.marmara.rag.pipeline.impl import KeywordIndexer
+from com.marmara.rag.pipeline.impl.VectorIndexer import VectorIndexer
+from com.marmara.rag.data import UnifiedIndex
+from com.marmara.rag.pipeline.impl import TfIdfEmbeddingProvider
 
-from com.marmara.rag.stage import Pipeline
+
+from com.marmara.rag.pipeline.interface import IEmbeddingProvider
+from com.marmara.rag.stage.Pipeline import Pipeline
 from com.marmara.rag.stage.stages import IntentDetectionStage
 from com.marmara.rag.stage.stages import QueryWritingStage
 from com.marmara.rag.stage.stages import IndexingStage
@@ -65,39 +71,51 @@ class CliDriver:
     def create_pipeline(config, config_path: str, trace_bus: TraceBus) -> Pipeline:
         stages = []
 
-        # A. INTENT
+        # --- A. INTENT BÖLÜMÜ ---
+        # rules_path config'den okunur
         rules_path = CliDriver.resolve_path(config_path, config.intent_detector.rules_file if config.intent_detector else None)
-        intent_keywords = ConfigDataLoader.load_intent_rules(rules_path)
+        
+        # HATA BURADAYDI: Bu satırın varlığından emin olmalısın
+        intent_keywords = ConfigDataLoader.load_intent_rules(rules_path) 
+        
+        # intent_keywords artık tanımlı olduğu için NameError vermez
         stages.append(IntentDetectionStage(RuleIntentDetector(intent_keywords)))
 
-        # B. QUERY WRITER
+        # --- B. QUERY WRITER BÖLÜMÜ (İstediğin değişkenler burada) ---
+        # stopwords, boosters ve max_terms burada config nesnesinden yüklenir
         stopwords_path = CliDriver.resolve_path(config_path, config.query_writer.stopwords if config.query_writer else None)
         stopwords = ConfigDataLoader.load_stopwords(stopwords_path)
-
+        
         boosters_path = CliDriver.resolve_path(config_path, config.query_writer.boosters if config.query_writer else None)
         boosters = ConfigDataLoader.load_boosters(boosters_path)
-
+        
+        # config.yaml içindeki maxTerms -> Python'da max_terms olarak okunur
         max_terms = config.query_writer.max_terms if config.query_writer else 10
+        
+        # Tüm bu değişkenler HeuristicQueryWriter'a gönderilir
         stages.append(QueryWritingStage(HeuristicQueryWriter(stopwords, boosters, max_terms)))
 
-        # C. RETRIEVAL DATA
-        index_path = CliDriver.resolve_path(config_path, config.retriever.index_path if config.retriever else None)
-        chunk_path = CliDriver.resolve_path(config_path, config.retriever.chunk_store_path if config.retriever else None)
-
-        keyword_index = KeywordIndex()
-        try:
-            if index_path and os.path.exists(index_path):
-                keyword_index = KeywordIndex.from_json(index_path)
-        except:
-            print("Index yüklenemedi, boş index kullanılacak.")
-
+        # --- C. RETRIEVAL & INDEXING (Factory Mantığı) ---
+        index_path = CliDriver.resolve_path(config_path, config.retriever.index_path)
+        chunk_path = CliDriver.resolve_path(config_path, config.retriever.chunk_store_path)
         chunk_store = JsonChunkStore.from_json(chunk_path)
+        unified_index = UnifiedIndex(index_path or "data/unified_index.json")
+        
+        embedder: IEmbeddingProvider = TfIdfEmbeddingProvider()
         top_k = config.retriever.top_k if config.retriever else 10
 
-        # D. STAGES
-        stages.append(IndexingStage(KeywordIndexer(keyword_index, chunk_store)))
-        stages.append(RetrievalStage(KeywordRetriever(keyword_index, chunk_store, top_k)))
-        stages.append(RerankingStage(SimpleReranker(15, 5.0, 3.0)))
+        # Config'den modu okuyoruz (Gereksinim 1: Dinamik seçim)
+        mode = config.retriever.type.lower() 
+
+        if mode == "vector":
+            stages.append(IndexingStage(VectorIndexer(unified_index, chunk_store, embedder)))
+            stages.append(RetrievalStage(VectorRetriever(unified_index, chunk_store, embedder, top_k)))
+            stages.append(RerankingStage(CosineReranker())) # Vektör modu için Cosine
+        else:
+            stages.append(IndexingStage(KeywordIndexer(unified_index, chunk_store)))
+            stages.append(RetrievalStage(KeywordRetriever(unified_index, chunk_store, top_k)))
+            stages.append(RerankingStage(SimpleReranker())) # Keyword modu için Simple
+
         stages.append(AnswerStage(TemplateAnswerAgent(chunk_store)))
 
         return Pipeline(stages, trace_bus)
@@ -153,6 +171,21 @@ class CliDriver:
         print("Usage:")
         print('  python -m com.marmara.rag.main.CliDriver --config config.yaml "your question"')
 
+    @staticmethod
+    def setup_trace_bus() -> TraceBus:
+        trace_bus = TraceBus()
+        try:
+            os.makedirs("logs", exist_ok=True)
+            # Java'daki mantığı dinamik dosya adı ile birleştiriyoruz
+            timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+            log_path = f"logs/run-{timestamp}.jsonl"
+            
+            trace_bus.add_sink(JsonlTraceSink(log_path))
+            print(f"[INFO] Trace log dosyası oluşturuldu: {log_path}")
+        except Exception as e:
+            print(f"[WARN] Log sistemi başlatılamadı: {e}", file=sys.stderr)
+        return trace_bus    
 
 if __name__ == "__main__":
     CliDriver.main()
+

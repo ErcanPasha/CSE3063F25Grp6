@@ -1,5 +1,3 @@
-# src/rag/stage/rag_context.py
-
 from typing import List, Optional
 
 from com.marmara.rag.model.intent import Intent
@@ -39,6 +37,25 @@ class RagContext:
 
     def get_query_terms(self) -> List[str]:
         return self.query_terms
+
+    # --- EKLENEN KISIM (Hatanın Çözümü) ---
+    
+    def set_retrieved_hits(self, hits: List[Hit]) -> None:
+        self.retrieved_hits = hits
+
+    def get_retrieved_hits(self) -> List[Hit]:
+        return self.retrieved_hits
+
+    def set_ranked_hits(self, hits: List[Hit]) -> None:
+        self.ranked_hits = hits
+
+    def get_ranked_hits(self) -> List[Hit]:
+        return self.ranked_hits
+
+    # --------------------------------------
+
+    def set_answer(self, answer: Answer) -> None:
+        self.answer = answer
 
     def get_answer(self) -> Optional[str]:
         return self.answer.text if self.answer else None

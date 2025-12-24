@@ -1,1 +1,1 @@
-from .Data import JsonChunkStore, KeywordIndex, IndexEntry
+from .Data import JsonChunkStore, KeywordIndex, IndexEntry, UnifiedIndex

@@ -11,3 +11,13 @@
 .idea/
 *.iml
 .DS_Store
+
+# Python cache files
+__pycache__/
+*.pyc
+.vscode/
+# Environment files
+.env
+.venv/
+env/
+venv/

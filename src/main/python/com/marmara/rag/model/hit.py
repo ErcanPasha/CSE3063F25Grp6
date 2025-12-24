@@ -13,3 +13,9 @@ class Hit:
 
     chunk: Chunk
     score: float
+
+    def to_dict(self):
+        return {
+            "chunk": self.chunk.to_dict() if hasattr(self.chunk, 'to_dict') else str(self.chunk),
+            "score": self.score
+        }

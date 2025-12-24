@@ -27,17 +27,14 @@ class JsonlTraceSink(ITraceSink):
             raise RuntimeError(f"Could not open trace file: {path}") from e
 
     def publish(self, event: Any) -> None:
-        """
-        Writes a TraceEvent as a JSON line.
-        """
         try:
-            json_str = json.dumps(event.to_dict(), ensure_ascii=False)
+            data = event.to_dict()
+            json_str = json.dumps(data, ensure_ascii=False)
             self.file.write(json_str + '\n')
             self.file.flush()
-
-        except Exception:
-            # Trace failure must NOT break pipeline
-            pass
+        except Exception as e:
+            # Pass yerine hatayı yazdır ki neden log gelmediğini görelim
+            print(f"[ERROR] Trace logging failed: {e}")
 
     def __del__(self):
         try:

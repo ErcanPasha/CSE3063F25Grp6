@@ -9,14 +9,24 @@ queryWriter:
   maxTerms: 5
 
 retriever:
-  type: keyword
-  indexPath: "metadata/keyword_index.JSON"
+  type: vector  # Burası "keyword" iken İterasyon 1, "vector" iken İterasyon 2 çalışır
+  indexPath: "metadata/unified_index.json"
   chunkStorePath: "metadata/chunks.JSON"
   topK: 10
 
 reranker:
-  type: simple
+  type: cosine  
   window: 15
+
+#retriever:
+#  type: keyword
+#  indexPath: "metadata/keyword_index.JSON" # "metadata/unified_index.json" for vector
+#  chunkStorePath: "metadata/chunks.JSON"
+#  topK: 10
+
+#reranker:
+#  type: simple
+#  window: 15
 
 answerAgent:
   type: template

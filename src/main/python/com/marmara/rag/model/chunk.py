@@ -14,3 +14,11 @@ class Chunk:
     chunk_id: int
     text: str
     metadata: Optional[Dict[str, Any]] = None
+
+    def to_dict(self):
+        return {
+            "docId": self.doc_id,
+            "chunkId": self.chunk_id,
+            "text": self.text,
+            "metadata": self.metadata
+        }

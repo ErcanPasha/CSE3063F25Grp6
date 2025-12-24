@@ -1,8 +1,10 @@
 # src/rag/stage/pipeline.py
 
 from abc import ABC, abstractmethod
+import time
 from typing import List, Optional
 from com.marmara.rag.stage import RagContext
+from com.marmara.rag.trace import TraceEvent
 
 
 class IPipelineStage(ABC):
@@ -28,12 +30,35 @@ class Pipeline:
         self.stages: List[IPipelineStage] = stages
         self.trace_bus = trace_bus
 
-    def execute(self, context: RagContext) -> RagContext:
+    def execute(self, context: RagContext) -> None:
         for stage in self.stages:
+            # Stage başlamadan önceki context durumunu kopyala
+            inputs = self._capture_state(context)
+            event = TraceEvent(stage.__class__.__name__, inputs)
+            start_time = time.time()
+            
             try:
                 stage.execute(context)
+                # Stage bittikten sonraki yeni durumu kopyala
+                event.set_outputs(self._capture_state(context))
             except Exception as e:
-                print(f"[Pipeline Error] Stage failed: {stage.get_name()} -> {e}")
-                break
+                event.set_error(str(e))
+                raise e
+            finally:
+                duration = int((time.time() - start_time) * 1000)
+                event.set_duration_ms(duration)
+                if self.trace_bus:
+                    self.trace_bus.publish(event)
 
-        return context
+    def _capture_state(self, context: RagContext) -> dict:
+        """Java'daki ObjectMapper'ın yaptığı işi manuel (ve güvenli) yapar."""
+        return {
+            "question": context.get_question(),
+            "intent": str(context.get_intent()) if context.get_intent() else None,
+            "queryTerms": context.get_query_terms(),
+            "termCount": len(context.get_query_terms()),
+            "retrievedHits": [h.to_dict() for h in context.get_retrieved_hits()],
+            "retrievedHitCount": len(context.get_retrieved_hits()),
+            "rankedHits": [h.to_dict() for h in context.get_ranked_hits()],
+            "rankedHitCount": len(context.get_ranked_hits())
+        }

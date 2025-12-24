@@ -66,3 +66,33 @@ class IIndexer(ABC):
         Builds or updates indices required by the retriever.
         """
         pass
+
+class IEmbeddingProvider(ABC):
+    """
+    Metinleri vektörel temsillere dönüştürmek için standart arayüz.
+    """
+
+    @abstractmethod
+    def embed(self, text: str) -> Any:
+        """
+        Verilen metni vektöre (Dict, List veya Numpy Array) çevirir.
+        """
+        pass
+
+    @abstractmethod
+    def train(self, corpus: List[str]) -> None:
+        """
+        Eğer model istatistiksel ise (TF-IDF gibi) külliyat ile eğitilir.
+        Pre-trained modellerde boş bırakılabilir.
+        """
+        pass
+
+    @abstractmethod
+    def get_state(self) -> Any:
+        """Modelin durumunu (örn: idf_map) döndürür."""
+        pass
+
+    @abstractmethod
+    def set_state(self, state: Any) -> None:
+        """Modelin durumunu (örn: idf_map) dışarıdan yükler."""
+        pass
