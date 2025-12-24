@@ -10,7 +10,7 @@ queryWriter:
 
 retriever:
   type: vector  # Burası "keyword" iken İterasyon 1, "vector" iken İterasyon 2 çalışır
-  indexPath: "metadata/unified_index.json"
+  indexPath: "metadata/faiss_vector.index"
   chunkStorePath: "metadata/chunks.JSON"
   topK: 10
 

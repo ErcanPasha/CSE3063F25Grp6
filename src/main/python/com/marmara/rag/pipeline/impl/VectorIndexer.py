@@ -1,45 +1,45 @@
 # src/main/python/com/marmara/rag/pipeline/impl/VectorIndexer.py
 
-from com.marmara.rag.pipeline.interfaces.IIndexer import IIndexer
-from com.marmara.rag.data import UnifiedIndex, JsonChunkStore
+import faiss
+import numpy as np
+import os
+import json
+from com.marmara.rag.pipeline.interface import IIndexer
+from com.marmara.rag.stage import RagContext
 
 class VectorIndexer(IIndexer):
-    def __init__(self, unified_index: UnifiedIndex, chunk_store: JsonChunkStore, embedder):
-        self.unified_index = unified_index
+    def __init__(self, index_path, chunk_store, embedder):
+        self.index_path = index_path # Örn: "metadata/faiss_index.index"
         self.chunk_store = chunk_store
         self.embedder = embedder
+        self.id_map_path = index_path.replace(".index", "_ids.json")
 
-    def index(self, context): 
-        # 1. Mevcut veriyi yükle
-        self.unified_index.load()
+    def index(self, context: RagContext) -> None:
         chunks = self.chunk_store.get_all_chunks()
-        
         if not chunks: return
 
-        # 2. EĞİTİM (Senin versiyonundaki kritik adım)
-        # Eğer embedder istatistiksel ise (TF-IDF gibi) tüm metni görmeli
-        all_texts = [c.text for c in chunks if c.text]
-        if hasattr(self.embedder, 'train'):
-            self.embedder.train(all_texts)
-            if hasattr(self.embedder, 'get_state'):
-                self.unified_index.set_idf_map(self.embedder.get_state())
+        embeddings = []
+        doc_ids = []
 
-        # 3. LAZY INDEXING (Sadece yeni olanları ekle)
-        new_vectors_added = False
+        print(f"[Indexer] {len(chunks)} parça için vektörler oluşturuluyor...")
         for chunk in chunks:
             if not chunk.text: continue
-            
-            unique_id = f"{chunk.doc_id}_{chunk.chunk_id}"
-            
-            # Eğer zaten varsa tekrar embed etme (Performans farkı burada)
-            if hasattr(self.unified_index, 'has_vector') and self.unified_index.has_vector(unique_id):
-                continue
-            
-            vector = self.embedder.embed(chunk.text)
-            self.unified_index.add_vector(unique_id, vector)
-            new_vectors_added = True
+            emb = self.embedder.embed(chunk.text)
+            embeddings.append(emb)
+            # Faiss int indeksler tutar, biz string ID'leri eşlemeliyiz
+            doc_ids.append(f"{chunk.doc_id}_{chunk.chunk_id}")
 
-        # 4. Sadece değişiklik varsa kaydet
-        if new_vectors_added:
-            self.unified_index.save()
-            print("İndeksleme tamamlandı ve yeni vektörler kaydedildi.")
+        embeddings = np.array(embeddings).astype('float32')
+        dimension = embeddings.shape[1]
+        
+        # Hızlı L2 mesafe indeksi oluştur
+        index = faiss.IndexFlatL2(dimension)
+        index.add(embeddings)
+        
+        # İndeksi ve ID haritasını kaydet
+        os.makedirs(os.path.dirname(self.index_path), exist_ok=True)
+        faiss.write_index(index, self.index_path)
+        with open(self.id_map_path, 'w', encoding='utf-8') as f:
+            json.dump(doc_ids, f)
+        
+        print(f"[Indexer] Faiss indeksi kaydedildi: {self.index_path}")

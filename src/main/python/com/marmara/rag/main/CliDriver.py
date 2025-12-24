@@ -8,7 +8,7 @@ from typing import Optional
 from com.marmara.rag.config.config import ConfigLoader, ConfigDataLoader
 from com.marmara.rag.data import JsonChunkStore, KeywordIndex
 
-from com.marmara.rag.pipeline.impl import CosineReranker, RuleIntentDetector, VectorRetriever
+from com.marmara.rag.pipeline.impl import CosineReranker, DenseEmbeddingProvider, RuleIntentDetector, VectorRetriever
 from com.marmara.rag.pipeline.impl import HeuristicQueryWriter
 from com.marmara.rag.pipeline.impl import KeywordRetriever
 from com.marmara.rag.pipeline.impl import SimpleReranker
@@ -16,7 +16,6 @@ from com.marmara.rag.pipeline.impl import TemplateAnswerAgent
 from com.marmara.rag.pipeline.impl import KeywordIndexer
 from com.marmara.rag.pipeline.impl.VectorIndexer import VectorIndexer
 from com.marmara.rag.data import UnifiedIndex
-from com.marmara.rag.pipeline.impl import TfIdfEmbeddingProvider
 
 
 from com.marmara.rag.pipeline.interface import IEmbeddingProvider
@@ -97,20 +96,28 @@ class CliDriver:
 
         # --- C. RETRIEVAL & INDEXING (Factory Mantığı) ---
         index_path = CliDriver.resolve_path(config_path, config.retriever.index_path)
+        
+        # EKSİK OLAN SATIR BURASI:
+        unified_index_path = index_path if index_path else "data/unified_index.json"
+        
         chunk_path = CliDriver.resolve_path(config_path, config.retriever.chunk_store_path)
         chunk_store = JsonChunkStore.from_json(chunk_path)
-        unified_index = UnifiedIndex(index_path or "data/unified_index.json")
         
-        embedder: IEmbeddingProvider = TfIdfEmbeddingProvider()
+        # Artık unified_index_path tanımlı olduğu için hata vermeyecek
+        unified_index = UnifiedIndex(unified_index_path)
+        
+        # embedder'ı somut sınıftan (DenseEmbeddingProvider) oluşturuyoruz
+        embedder: IEmbeddingProvider = DenseEmbeddingProvider()
         top_k = config.retriever.top_k if config.retriever else 10
 
-        # Config'den modu okuyoruz (Gereksinim 1: Dinamik seçim)
+        # Config'den modu okuyoruz
         mode = config.retriever.type.lower() 
 
         if mode == "vector":
-            stages.append(IndexingStage(VectorIndexer(unified_index, chunk_store, embedder)))
-            stages.append(RetrievalStage(VectorRetriever(unified_index, chunk_store, embedder, top_k)))
-            stages.append(RerankingStage(CosineReranker())) # Vektör modu için Cosine
+            # Burada unified_index_path (string) gönderiyoruz (Faiss için gerekli)
+            stages.append(IndexingStage(VectorIndexer(unified_index_path, chunk_store, embedder)))
+            stages.append(RetrievalStage(VectorRetriever(unified_index_path, chunk_store, embedder, top_k)))
+            stages.append(RerankingStage(CosineReranker(embedder))) # Vektör modu için Cosine
         else:
             stages.append(IndexingStage(KeywordIndexer(unified_index, chunk_store)))
             stages.append(RetrievalStage(KeywordRetriever(unified_index, chunk_store, top_k)))
