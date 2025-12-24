@@ -4,7 +4,7 @@ import os
 class QueryCache:
     """
     Sorgu sonuclarini onbellege alarak sistem performansini artirir.
-    Ayni sorular soruldugunda pipeline calistirilmadan sonuc donulur.
+    Iteration 2 kapsaminda QueryCache gereksinimini karsilar.
     """
     def __init__(self, cache_file="metadata/query_cache.json"):
         self.cache_file = cache_file
@@ -21,12 +21,16 @@ class QueryCache:
 
     def get_answer(self, question: str):
         # Kucuk/buyuk harf duyarliligini ortadan kaldirarak kontrol et
-        return self.cache.get(question.lower().strip())
+        key = question.lower().strip()
+        return self.cache.get(key)
 
     def put_answer(self, question: str, answer: str):
-        self.cache[question.lower().strip()] = answer
+        key = question.lower().strip()
+        self.cache[key] = answer
         self._save_cache()
 
     def _save_cache(self):
+        # Dizin yoksa olustur
+        os.makedirs(os.path.dirname(self.cache_file), exist_ok=True)
         with open(self.cache_file, 'w', encoding='utf-8') as f:
             json.dump(self.cache, f, ensure_ascii=False, indent=4)
