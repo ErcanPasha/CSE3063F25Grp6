@@ -1,0 +1,12 @@
+[
+    {
+        "id": "Q1",
+        "question": "CSE3063 dersinin kredisi kaçtır?",
+        "expected_chunk_id": "cse_handbook_chunk_42"
+    },
+    {
+        "id": "Q2",
+        "question": "Dekanın odası nerededir?",
+        "expected_chunk_id": "staff_directory_chunk_12"
+    }
+]
