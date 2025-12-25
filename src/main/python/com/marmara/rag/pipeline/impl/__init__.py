@@ -3,8 +3,6 @@ from .HeuristicQueryWriter import HeuristicQueryWriter
 from .KeywordRetriever import KeywordRetriever  
 from .SimpleReranker import SimpleReranker
 from .TemplateAnswerAgent import TemplateAnswerAgent
-from .KeywordIndexer import KeywordIndexer
-from .VectorIndexer import VectorIndexer
 from .VectorRetriever import VectorRetriever
 from .TfIdfEmbeddingProvider import TfIdfEmbeddingProvider
 from .CosineReranker import CosineReranker

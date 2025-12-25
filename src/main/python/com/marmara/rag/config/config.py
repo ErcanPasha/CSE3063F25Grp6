@@ -17,6 +17,7 @@ class RagConfig:
     retriever: Optional["RagConfig.RetrieverConfig"] = None
     reranker: Optional["RagConfig.RerankerConfig"] = None
     answer_agent: Optional["RagConfig.AnswerAgentConfig"] = None
+    indexer : Optional["RagConfig.IndexerConfig"] = None
 
     @dataclass
     class IntentDetectorConfig:
@@ -76,6 +77,17 @@ class RagConfig:
                 self.type = data.get("type")
                 self.template_path = data.get("templatePath")
 
+    class IndexerConfig:
+        chunkStorePath: Optional[str] = None
+        vectorIndexPath: Optional[str] = None
+        keywordIndexPath: Optional[str] = None
+
+        def __init__(self, data: Optional[Dict[str, Any]] = None):
+            if data:
+                self.chunkStorePath = data.get("chunkStorePath")
+                self.vectorIndexPath = data.get("vectorIndexPath")
+                self.keywordIndexPath = data.get("keywordIndexPath")           
+
 
 class ConfigLoader:
     @staticmethod
@@ -100,6 +112,9 @@ class ConfigLoader:
 
             if "answerAgent" in data:
                 config.answer_agent = RagConfig.AnswerAgentConfig(data["answerAgent"])
+
+            if "indexer" in data:
+                config.indexer = RagConfig.IndexerConfig(data["indexer"])    
 
             return config
 

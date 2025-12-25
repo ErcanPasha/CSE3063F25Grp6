@@ -31,3 +31,8 @@ reranker:
 answerAgent:
   type: template
   templatePath: "data/answer_template.txt"
+
+indexer:
+  chunkStorePath: "metadata/chunks.json"
+  vectorIndexPath: "metadata/faiss_vector.index"
+  keywordIndexPath: "metadata/keyword_index.json"

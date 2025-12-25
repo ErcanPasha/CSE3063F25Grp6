@@ -34,8 +34,9 @@ class KeywordIndex:
     A simple in-memory inverted index that maps keywords → list[IndexEntry].
     """
 
-    def __init__(self):
+    def __init__(self, path: Optional[str] = None): # Artık path alabilir
         self.index: Dict[str, List[IndexEntry]] = {}
+        self.path = path # Yolu sakla
 
     def add_entry(self, term: str, entry: IndexEntry) -> None:
         if term not in self.index:
@@ -71,6 +72,23 @@ class KeywordIndex:
 
         except Exception as e:
             raise RuntimeError(f"KeywordIndex JSON yüklenemedi: {path}") from e
+        
+    def save(self) -> None:
+            """İndeksi JSON olarak kaydeder."""
+            if not self.path:
+                raise ValueError("Kayıt yolu belirtilmedi!")
+            
+            # IndexEntry nesnelerini dict formatına çevirerek kaydet
+            output = {
+                term: [
+                    {"docId": e.doc_id, "chunkId": e.chunk_id, "count": e.count} 
+                    for e in entries
+                ] 
+                for term, entries in self.index.items()
+            }
+            
+            with open(self.path, "w", encoding="utf-8") as f:
+                json.dump(output, f, ensure_ascii=False, indent=2)        
 
 
 class JsonChunkStore:

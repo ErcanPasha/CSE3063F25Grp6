@@ -6,8 +6,11 @@ from typing import Optional
 from com.marmara.rag.config.config import ConfigLoader, ConfigDataLoader
 from com.marmara.rag.data import JsonChunkStore, KeywordIndex
 from com.marmara.rag.pipeline.impl import CosineReranker, DenseEmbeddingProvider, RuleIntentDetector, VectorRetriever
-from com.marmara.rag.pipeline.impl import HeuristicQueryWriter, KeywordRetriever, SimpleReranker, TemplateAnswerAgent, KeywordIndexer
-from com.marmara.rag.pipeline.impl.VectorIndexer import VectorIndexer
+from com.marmara.rag.pipeline.impl import HeuristicQueryWriter, KeywordRetriever, SimpleReranker, TemplateAnswerAgent
+from com.marmara.rag.data import KeywordIndexer
+from com.marmara.rag.data import IndexEntry
+from com.marmara.rag.data import VectorIndexer
+from com.marmara.rag.data.VectorIndexer import VectorIndexer
 from com.marmara.rag.data import UnifiedIndex
 
 # --- YENI IMPORTLAR (Decomposer Dahil) ---
@@ -39,6 +42,36 @@ class CliDriver:
         
         # --- INITIALIZATION (Iteration 2) ---
         
+# src/main/python/com/marmara/rag/main/CliDriver.py
+
+        if "--index" in sys.argv:
+            print("\n--- [MOD] Çevrimdışı İndeksleme Başlatıldı ---")
+            
+            # 1. Yeni 'indexer' bölümünden yolları çekiyoruz
+            chunkStorePath = CliDriver.resolve_path(config_path, config.indexer.chunkStorePath)
+            vectorIndexPath = CliDriver.resolve_path(config_path, config.indexer.vectorIndexPath)
+            keywordIndexPath = CliDriver.resolve_path(config_path, config.indexer.keywordIndexPath)
+
+            # 2. Bileşenleri Hazırla
+            print(f"[Bilgi] Kaynak Chunk Store: {chunkStorePath}")
+            chunk_store = JsonChunkStore.from_json(chunkStorePath)
+            
+            embedder = DenseEmbeddingProvider()
+            keyword_index_obj = KeywordIndex(keywordIndexPath)
+            # 3. Indexer Stratejilerini Tanımla
+            indexers = [
+                VectorIndexer(vectorIndexPath, chunk_store, embedder),
+                KeywordIndexer(keyword_index_obj, chunk_store)
+            ]
+
+            # 4. Hepsini Sırayla Çalıştır
+            for indexer in indexers:
+                print(f"\n[İşlem] {indexer.__class__.__name__} yürütülüyor...")
+                indexer.index()
+
+            print("\n[BAŞARILI] İndeksleme tamamlandı. Çıkılıyor.")
+            sys.exit(0)
+            
         # 1. Cache
         cache = QueryCache()
         
@@ -92,11 +125,9 @@ class CliDriver:
         embedder = DenseEmbeddingProvider()
         
         if config.retriever.type.lower() == "vector":
-            stages.append(IndexingStage(VectorIndexer(idx_path, chunk_store, embedder)))
             stages.append(RetrievalStage(VectorRetriever(idx_path, chunk_store, embedder, config.retriever.top_k)))
             stages.append(RerankingStage(CosineReranker(embedder)))
         else:
-            stages.append(IndexingStage(KeywordIndexer(unified_index, chunk_store)))
             stages.append(RetrievalStage(KeywordRetriever(unified_index, chunk_store, config.retriever.top_k)))
             stages.append(RerankingStage(SimpleReranker()))
 

@@ -2,7 +2,7 @@
 
 from com.marmara.rag.stage.Pipeline import IPipelineStage
 from com.marmara.rag.stage import RagContext
-from com.marmara.rag.pipeline.interfaces.IIndexer import IIndexer
+from com.marmara.rag.data.IIndexer import IIndexer
 
 
 class IndexingStage(IPipelineStage):
