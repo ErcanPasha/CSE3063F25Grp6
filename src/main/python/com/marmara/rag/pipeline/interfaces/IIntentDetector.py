@@ -1,8 +1,7 @@
 # src/rag/pipeline/interfaces/IIntentDetector.py
 
 from abc import ABC, abstractmethod
-from com.marmara.rag.model.intent import Intent
-
+from typing import List
 
 class IIntentDetector(ABC):
     """
@@ -10,8 +9,9 @@ class IIntentDetector(ABC):
     """
 
     @abstractmethod
-    def detect(self, question: str) -> Intent:
+    def detect(self, question: str) -> List[str]:
         """
-        Determine the user's intent based on the question text.
+        Determine the user's intent tags based on the question text.
+        Returns a list of 2 tags.
         """
         pass

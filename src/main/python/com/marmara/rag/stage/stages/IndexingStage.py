@@ -7,7 +7,8 @@ from com.marmara.rag.data.IIndexer import IIndexer
 
 class IndexingStage(IPipelineStage):
 
-    def __init__(self, indexer: IIndexer):
+    def __init__(self, indexer: IIndexer) -> object:
+
         self.indexer: IIndexer = indexer
 
     def get_name(self) -> str:

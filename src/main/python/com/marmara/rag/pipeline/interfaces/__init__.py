@@ -4,7 +4,7 @@ from .IRetriever import IRetriever
 from .IIntentDetector import IIntentDetector
 from .IQueryWriter import IQueryWriter
 
-__all__ = [
+__all__: object = [
     "IAnswerAgent",
     "IReranker",
     "IRetriever",

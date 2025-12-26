@@ -8,16 +8,18 @@ from com.marmara.rag.model.intent import Intent
 
 
 class MockContext:
-    def __init__(self, question: str, intent: Intent):
+    def __init__(self, question: str, intent: Intent) -> object:
+
         self.question: str = question
         self.intent: Intent = intent
         self.query_terms: List[str] = []
 
 
-def test_basic_query_generation():
-    context = MockContext("How do I enroll to a course?", Intent.REGISTRATION)
+def test_basic_query_generation() -> object:
 
-    writer = HeuristicQueryWriter(
+    context=MockContext("How do I enroll to a course?", Intent.REGISTRATION)
+
+    writer=HeuristicQueryWriter(
         stopwords={"how", "do", "i", "to", "a"},
         intent_boosters={
             Intent.REGISTRATION: {"register", "course"},
@@ -26,7 +28,7 @@ def test_basic_query_generation():
         max_terms=10
     )
 
-    terms = writer.write(context.question, context.intent)
+    terms=writer.write(context.question, context.intent)
 
     assert "enroll" in terms
     assert "course" in terms      # booster
@@ -35,10 +37,11 @@ def test_basic_query_generation():
     assert "do" not in terms
 
 
-def test_stopwords_removed():
-    context = MockContext("How can I add a new course?", Intent.REGISTRATION)
+def test_stopwords_removed() -> object:
 
-    writer = HeuristicQueryWriter(
+    context=MockContext("How can I add a new course?", Intent.REGISTRATION)
+
+    writer=HeuristicQueryWriter(
         stopwords={"how", "can", "i", "a"},
         intent_boosters={
             Intent.REGISTRATION: {"add", "course"},
@@ -46,7 +49,7 @@ def test_stopwords_removed():
         max_terms=10
     )
 
-    terms = writer.write(context.question, context.intent)
+    terms=writer.write(context.question, context.intent)
 
     assert "how" not in terms
     assert "can" not in terms

@@ -10,27 +10,28 @@ from com.marmara.rag.stage import RagContext
 
 class SimpleReranker(IReranker):
 
-    def __init__(self, proximity_range: int = 15, proximity_bonus: float = 5.0, title_bonus: float = 3.0):
+    def __init__(self, proximity_range: int = 15, proximity_bonus: float = 5.0, title_bonus: float = 3.0) -> object:
+
         self.proximity_range: int = proximity_range
         self.proximity_bonus: float = proximity_bonus
         self.title_bonus: float = title_bonus
 
     def rerank(self, context: RagContext) -> None:
-        hits: List[Hit] = getattr(context, "retrieved_hits", [])
+        hits=getattr(context, "retrieved_hits", [])
 
         if not hits:
             context.ranked_hits = []
             return
 
-        terms: List[str] = getattr(context, "query_terms", [])
+        terms=getattr(context, "query_terms", [])
 
         for hit in hits:
-            text: str = hit.chunk.text.lower()
-            meta = hit.chunk.metadata or {}
-            title: str = str(meta.get("title", "")).lower()
+            text=hit.chunk.text.lower()
+            meta: object = hit.chunk.metadata or {}
+            title=str(meta.get("title", "")).lower()
 
-            proximity_score = self.compute_proximity_score(text, terms)
-            title_score = self.compute_title_bonus(title, terms)
+            proximity_score=self.compute_proximity_score(text, terms)
+            title_score=self.compute_title_bonus(title, terms)
 
             hit.score += proximity_score + title_score
 
@@ -52,7 +53,7 @@ class SimpleReranker(IReranker):
             return 0.0
 
         positions.sort()
-        min_dist = min(
+        min_dist=min(
             positions[i + 1] - positions[i]
             for i in range(len(positions) - 1)
         )

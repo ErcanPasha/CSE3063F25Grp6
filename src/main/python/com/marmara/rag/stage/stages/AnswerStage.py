@@ -8,7 +8,8 @@ from com.marmara.rag.pipeline.interfaces.IAnswerAgent import IAnswerAgent
 
 class AnswerStage(IPipelineStage):
 
-    def __init__(self, answer_agent: IAnswerAgent):
+    def __init__(self, answer_agent: IAnswerAgent) -> object:
+
         self.answer_agent: IAnswerAgent = answer_agent
 
     def get_name(self) -> str:

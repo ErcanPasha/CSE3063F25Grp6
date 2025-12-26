@@ -4,8 +4,8 @@ from enum import Enum
 
 
 class Intent(Enum):
-    REGISTRATION = "Registration"
-    STAFF_LOOKUP = "StaffLookup"
-    POLICY_FAQ = "PolicyFAQ"
-    COURSE = "Course"
-    UNKNOWN = "Unknown"
+    REGISTRATION: str = "Registration"
+    STAFF_LOOKUP: str = "StaffLookup"
+    POLICY_FAQ: str = "PolicyFAQ"
+    COURSE: str = "Course"
+    UNKNOWN: str = "Unknown"

@@ -8,27 +8,29 @@ from com.marmara.rag.stage import RagContext
 
 class TestCosineReranker(unittest.TestCase):
 
-    def setUp(self):
-        self.mock_embedder = MagicMock()
-        self.reranker = CosineReranker(self.mock_embedder)
+    def setUp(self) -> object:
+
+        self.mock_embedder=MagicMock()
+        self.reranker=CosineReranker(self.mock_embedder)
         
         # Test için basit bir RagContext
-        self.context = RagContext("test query")
+        self.context=RagContext("test query")
         self.context.retrieved_docs = []
 
-    def test_rerank_sorting_logic(self):
+    def test_rerank_sorting_logic(self) -> object:
+
         """
         Senaryo: 2 belge var. Biri sorguya çok benzer (vektörler aynı yönlü), 
         diğeri benzemez (dik veya zıt).
         Beklenen: Benzer olanın listenin başına gelmesi.
         """
         # 1. Mock Vektörler (Normalize edilmiş varsayalım)
-        query_vec = np.array([1, 0, 0], dtype='float32') # X ekseni
+        query_vec=np.array([1, 0, 0], dtype='float32') # X ekseni
         
         # Doc1: Sorguyla aynı yön (Score ~1.0)
-        doc1_vec = np.array([1, 0, 0], dtype='float32')
+        doc1_vec=np.array([1, 0, 0], dtype='float32')
         # Doc2: Sorguya dik (Score ~0.0)
-        doc2_vec = np.array([0, 1, 0], dtype='float32')
+        doc2_vec=np.array([0, 1, 0], dtype='float32')
 
         # 2. Embedder Mock Ayarı
         # embedder.embed çağrıldığında sırayla bunları dönsün:
@@ -36,11 +38,11 @@ class TestCosineReranker(unittest.TestCase):
         self.mock_embedder.embed.side_effect = [query_vec, doc1_vec, doc2_vec]
 
         # 3. Dökümanları Hazırla
-        doc1 = MagicMock()
+        doc1=MagicMock()
         doc1.text = "Tam eşleşme"
         doc1.doc_id = "d1"
         
-        doc2 = MagicMock()
+        doc2=MagicMock()
         doc2.text = "Alakasız"
         doc2.doc_id = "d2"
 
@@ -58,7 +60,8 @@ class TestCosineReranker(unittest.TestCase):
         # Skorların atandığını kontrol et (metadata veya score attribute varsa)
         # Eğer CosineReranker score'u doc objesine yazıyorsa burada assert edebilirsin.
 
-    def test_empty_docs(self):
+    def test_empty_docs(self) -> object:
+
         """
         Senaryo: Hiç doküman yok.
         Beklenen: Hata vermeden çıkması.
@@ -67,7 +70,8 @@ class TestCosineReranker(unittest.TestCase):
         self.reranker.process(self.context)
         self.assertEqual(len(self.context.retrieved_docs), 0)
 
-    def test_empty_query(self):
+    def test_empty_query(self) -> object:
+
         """
         Senaryo: Sorgu boş.
         Beklenen: İşlem yapmaması.

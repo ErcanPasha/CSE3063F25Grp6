@@ -9,10 +9,11 @@ class TraceEvent:
     Represents one pipeline stage execution log entry.
     """
 
-    def __init__(self, stage: str, inputs: Any):
+    def __init__(self, stage: str, inputs: Any) -> object:
+
         self.stage: str = stage
         self.inputs: Any = inputs
-        self.timestamp: int = int(time.time() * 1000)
+        self.timestamp=int(time.time() * 1000)
 
         self.outputs: Optional[Any] = None
         self.duration_ms: int = 0
@@ -21,13 +22,13 @@ class TraceEvent:
     # ------- Setters -------
 
     def set_outputs(self, outputs: Any) -> None:
-        self.outputs = outputs
+        self.outputs: object = outputs
 
     def set_duration_ms(self, duration_ms: int) -> None:
-        self.duration_ms = duration_ms
+        self.duration_ms: object = duration_ms
 
     def set_error(self, error: str) -> None:
-        self.error = error
+        self.error: object = error
 
     # ------- Getters (Java uyumlu) -------
 
