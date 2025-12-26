@@ -21,3 +21,5 @@ __pycache__/
 .venv/
 env/
 venv/
+
+query_cache.json
