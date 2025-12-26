@@ -3,18 +3,16 @@ from unittest.mock import MagicMock, call, patch
 
 # Test edilecek sınıf
 from com.marmara.rag.data.KeywordIndexer import KeywordIndexer
-# IndexEntry nesnesini kontrol etmek için import ediyoruz (veya mocklayabiliriz)
+
 from com.marmara.rag.data import IndexEntry
 
 class TestKeywordIndexer(unittest.TestCase):
 
     def setUp(self):
         """Her testten önce çalışacak ortak hazırlıklar."""
-        # 1. Bağımlılıkları Mockla
         self.mock_keyword_index = MagicMock()
         self.mock_chunk_store = MagicMock()
         
-        # 2. Test edilen sınıfı başlat
         self.indexer = KeywordIndexer(
             self.mock_keyword_index, 
             self.mock_chunk_store
@@ -25,8 +23,6 @@ class TestKeywordIndexer(unittest.TestCase):
         Senaryo: Store'da geçerli bir chunk var.
         Beklenen: Kelimelerin ayrıştırılması, sayılarak index'e eklenmesi ve save çağrısı.
         """
-        # --- Hazırlık ---
-        # "kalem" kelimesi 2 kez, "kitap" 1 kez geçiyor.
         chunk_text = "Kalem masa kalem kitap" 
         mock_chunk = MagicMock()
         mock_chunk.text = chunk_text
@@ -40,11 +36,10 @@ class TestKeywordIndexer(unittest.TestCase):
         self.indexer.index()
 
         # --- Kontroller ---
-        
-        # 1. Save metodu çağrıldı mı?
+        # save metodunun çağrıldığını doğrula
         self.mock_keyword_index.save.assert_called_once()
 
-        # 2. Add_entry metodunun çağrılarını kontrol et
+        # add_entry metodunun doğru argümanlarla çağrıldığını doğrula
         # "kalem", "masa" ve "kitap" için çağrılmalı.
         # Not: Set kullanıldığı için sırası garanti olmayabilir, bu yüzden 'any_order' kontrolü yapıyoruz.
         
