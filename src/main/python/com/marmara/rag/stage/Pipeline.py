@@ -1,5 +1,3 @@
-# src/rag/stage/pipeline.py
-
 from abc import ABC, abstractmethod
 import time
 from typing import List, Optional
@@ -28,14 +26,14 @@ class Pipeline:
 
     def __init__(self, stages: List[IPipelineStage], trace_bus: Optional[object] = None):
         self.stages: List[IPipelineStage] = stages
-        self.trace_bus = trace_bus
+        self.trace_bus: object = trace_bus
 
     def execute(self, context: RagContext) -> None:
         for stage in self.stages:
             # Stage başlamadan önceki context durumunu kopyala
-            inputs = self._capture_state(context)
-            event = TraceEvent(stage.__class__.__name__, inputs)
-            start_time = time.time()
+            inputs=self._capture_state(context)
+            event=TraceEvent(stage.__class__.__name__, inputs)
+            start_time=time.time()
             
             try:
                 stage.execute(context)
@@ -45,7 +43,7 @@ class Pipeline:
                 event.set_error(str(e))
                 raise e
             finally:
-                duration = int((time.time() - start_time) * 1000)
+                duration=int((time.time() - start_time) * 1000)
                 event.set_duration_ms(duration)
                 if self.trace_bus:
                     self.trace_bus.publish(event)
@@ -54,7 +52,8 @@ class Pipeline:
         """Java'daki ObjectMapper'ın yaptığı işi manuel (ve güvenli) yapar."""
         return {
             "question": context.get_question(),
-            "intent": str(context.get_intent()) if context.get_intent() else None,
+            # DÜZELTME: get_intent() yerine get_intent_tags() kullanıyoruz
+            "intent_tags": context.get_intent_tags(), 
             "queryTerms": context.get_query_terms(),
             "termCount": len(context.get_query_terms()),
             "retrievedHits": [h.to_dict() for h in context.get_retrieved_hits()],

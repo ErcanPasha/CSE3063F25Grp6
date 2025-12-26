@@ -9,7 +9,8 @@ class TraceBus:
     Simple event dispatcher that forwards TraceEvents to sinks.
     """
 
-    def __init__(self):
+    def __init__(self) -> object:
+
         self.sinks: List[ITraceSink] = []
 
     def add_sink(self, sink: ITraceSink) -> None:

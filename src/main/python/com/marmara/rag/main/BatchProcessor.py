@@ -1,3 +1,4 @@
+from typing import List
 import json
 import time
 from com.marmara.rag.orchestrator import RagOrchestrator
@@ -7,28 +8,30 @@ class BatchProcessor:
     Toplu soru isleme ve sonuclari metriklerle kaydetme sorumluluguna sahiptir[cite: 46, 204].
     """
 
-    def __init__(self, orchestrator: RagOrchestrator):
-        self.orchestrator = orchestrator
+    def __init__(self, orchestrator: RagOrchestrator) -> object:
 
-    def process_file(self, input_path: str, output_path: str):
+        self.orchestrator: object = orchestrator
+
+    def process_file(self, input_path: str, output_path: str) -> object:
+
         try:
             with open(input_path, 'r', encoding='utf-8') as f:
-                questions_data = json.load(f)
+                questions_data=json.load(f)
 
-            results = []
+            results: List[object] = []
             print(f"\n[BATCH] {len(questions_data)} soru isleniyor...")
 
             for item in questions_data:
-                q_id = item.get("id", "N/A")
-                question_text = item.get("question", "")
+                q_id=item.get("id", "N/A")
+                question_text=item.get("question", "")
 
-                start_time = time.time()
+                start_time=time.time()
                 
                 # Pipeline'i calistir [cite: 70, 133]
                 # Orchestrator run metodu artik cevap donduruyor
-                answer = self.orchestrator.run(question_text)
+                answer=self.orchestrator.run(question_text)
                 
-                latency_ms = (time.time() - start_time) * 1000
+                latency_ms=(time.time() - start_time) * 1000
 
                 # EvalHarness icin en iyi sonucun ID'sini cikarma (Stub/Placeholder)
                 # Not: Gercek ID'yi context uzerinden cekmek icin pipeline'da tutulmalidir.

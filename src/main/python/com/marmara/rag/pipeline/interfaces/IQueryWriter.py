@@ -2,8 +2,6 @@
 
 from abc import ABC, abstractmethod
 from typing import List
-from com.marmara.rag.model.intent import Intent
-
 
 class IQueryWriter(ABC):
     """
@@ -11,8 +9,9 @@ class IQueryWriter(ABC):
     """
 
     @abstractmethod
-    def write(self, question: str, intent: Intent) -> List[str]:
+    def write(self, question: str) -> List[str]:
         """
-        Converts the user's question + detected intent into query tokens.
+        Converts the user's question into searchable query tokens.
+        No intent dependency.
         """
         pass

@@ -4,9 +4,10 @@ from typing import List, Any
 from com.marmara.rag.pipeline.interface import IEmbeddingProvider
 
 class DenseEmbeddingProvider(IEmbeddingProvider):
-    def __init__(self, model_name: str = 'all-MiniLM-L6-v2'):
+    def __init__(self, model_name: str = 'all-MiniLM-L6-v2') -> object:
+
         # Hafif ve hızlı bir model olan MiniLM kullanıyoruz
-        self.model = SentenceTransformer(model_name)
+        self.model=SentenceTransformer(model_name)
 
     def embed(self, text: str) -> np.ndarray:
         """Metni yoğun (dense) bir numpy vektörüne çevirir."""

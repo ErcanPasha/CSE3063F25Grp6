@@ -7,7 +7,8 @@ from com.marmara.rag.pipeline.interfaces import IReranker
 
 class RerankingStage(IPipelineStage):
 
-    def __init__(self, reranker: IReranker):
+    def __init__(self, reranker: IReranker) -> object:
+
         self.reranker: IReranker = reranker
 
     def get_name(self) -> str:

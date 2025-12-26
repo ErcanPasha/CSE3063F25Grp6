@@ -7,7 +7,8 @@ from com.marmara.rag.pipeline.interfaces.IRetriever import IRetriever
 
 class RetrievalStage(IPipelineStage):
 
-    def __init__(self, retriever: IRetriever):
+    def __init__(self, retriever: IRetriever) -> object:
+
         self.retriever: IRetriever = retriever
 
     def get_name(self) -> str:
