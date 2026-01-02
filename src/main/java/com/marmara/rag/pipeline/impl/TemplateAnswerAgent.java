@@ -5,7 +5,6 @@ import com.marmara.rag.model.Answer;
 import com.marmara.rag.model.Hit;
 import com.marmara.rag.pipeline.interfaces.IAnswerAgent;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class TemplateAnswerAgent implements IAnswerAgent {

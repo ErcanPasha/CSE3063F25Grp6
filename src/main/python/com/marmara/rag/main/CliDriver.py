@@ -8,7 +8,6 @@ from com.marmara.rag.config.config import ConfigLoader
 from com.marmara.rag.factory.PipelineFactory import PipelineFactory
 from com.marmara.rag.orchestrator.RagOrchestrator import RagOrchestrator
 from com.marmara.rag.data.QueryCache import QueryCache
-from com.marmara.rag.pipeline.impl.RuleQueryDecomposer import RuleQueryDecomposer
 from com.marmara.rag.trace.TraceBus import TraceBus
 from com.marmara.rag.trace.JsonlTraceSink import JsonlTraceSink
 
@@ -33,24 +32,24 @@ class CliDriver:
         print(f"--- RAG Sistemi Başlatılıyor (Config: {config_path}) ---")
         
         # 1. Konfigürasyon Yükle
-        config=ConfigLoader.load(config_path)
+        config: object = ConfigLoader.load(config_path)
         
         # 2. Trace (Loglama) Sistemini Kur
-        trace_bus=CliDriver.setup_trace_bus()
+        trace_bus: object = CliDriver.setup_trace_bus()
 
         # 3. İndeksleme Modu Kontrolü (Burası da ayrı bir sınıfa alınabilir ama şimdilik burada kalsın)
         if "--index" in sys.argv:
             CliDriver.run_indexing_mode(config, config_path)
             return
 
-        # 4. Pipeline Oluştur (FACTORY KULLANIMI - DEĞİŞİKLİK BURADA)
-        factory=PipelineFactory(config, config_path, trace_bus)
-        pipeline=factory.create()
+        # 4. Pipeline Oluştur
+        factory = PipelineFactory(config, config_path, trace_bus)
+        pipeline = factory.create()
 
         # 5. Orchestrator Kurulumu (Dependency Injection)
-        cache=QueryCache()
-        decomposer=RuleQueryDecomposer()
-        orchestrator=RagOrchestrator(pipeline, cache, decomposer)
+        cache = QueryCache()
+
+        orchestrator = RagOrchestrator(pipeline, cache)
 
         # 6. Çalışma Modunu Seç (Batch veya Interactive)
         if "--batch" in args:
@@ -70,16 +69,16 @@ class CliDriver:
         
         print("\n--- [MOD] Çevrimdışı İndeksleme Başlatıldı ---")
         # Path çözümleme mantığı Factory içinde de var, burada basitçe tekrar edilebilir veya util yapılabilir.
-        base_dir=os.path.dirname(os.path.abspath(config_path))
+        base_dir: object = os.path.dirname(os.path.abspath(config_path))
         
-        chunk_path=os.path.join(base_dir, config.indexer.chunkStorePath)
-        vec_path=os.path.join(base_dir, config.indexer.vectorIndexPath)
-        kw_path=os.path.join(base_dir, config.indexer.keywordIndexPath)
+        chunk_path: object = os.path.join(base_dir, config.indexer.chunkStorePath)
+        vec_path: object = os.path.join(base_dir, config.indexer.vectorIndexPath)
+        kw_path: object = os.path.join(base_dir, config.indexer.keywordIndexPath)
 
         print(f"[Bilgi] Kaynak Chunk Store: {chunk_path}")
-        chunk_store=JsonChunkStore.from_json(chunk_path)
-        embedder=DenseEmbeddingProvider()
-        keyword_index_obj=KeywordIndex(kw_path)
+        chunk_store: object = JsonChunkStore.from_json(chunk_path)
+        embedder: object = DenseEmbeddingProvider()
+        keyword_index_obj: object = KeywordIndex(kw_path)
 
         indexers: object = [
             VectorIndexer(vec_path, chunk_store, embedder),
@@ -96,14 +95,14 @@ class CliDriver:
     def run_batch_mode(orchestrator: object, args: object) -> object:
 
         try:
-            batch_idx=args.index("--batch")
+            batch_idx: object = args.index("--batch")
             input_file: object = args[batch_idx + 1]
             output_file: str = "metadata/batch_results.json"
             
-            processor=BatchProcessor(orchestrator)
+            processor: object = BatchProcessor(orchestrator)
             processor.process_file(input_file, output_file)
             
-            harness=EvalHarness()
+            harness: object = EvalHarness()
             harness.evaluate(output_file, "metadata/ground_truth.json")
         except Exception as e:
             print(f"[HATA] Batch süreci hatası: {e}")
@@ -111,9 +110,9 @@ class CliDriver:
     @staticmethod
     def setup_trace_bus() -> object:
 
-        trace_bus=TraceBus()
+        trace_bus: object = TraceBus()
         os.makedirs("logs", exist_ok=True)
-        timestamp=datetime.now().strftime("%Y%m%d-%H%M%S")
+        timestamp: object = datetime.now().strftime("%Y%m%d-%H%M%S")
         trace_bus.add_sink(JsonlTraceSink(f"logs/run-{timestamp}.jsonl"))
         return trace_bus
 
@@ -122,7 +121,7 @@ class CliDriver:
 
         print(f"\nSoru: {q}")
         print("-" * 50)
-        resp=orch.run(q)
+        resp: object = orch.run(q)
         print(f"Cevap:\n{resp}")
         print("-" * 50)
 
@@ -133,10 +132,10 @@ class CliDriver:
         print("Çıkmak için 'exit' yazın.")
         while True:
             try:
-                q=input("\nSoru: ").strip()
+                q: object = input("\nSoru: ").strip()
                 if q.lower() == 'exit': break
                 if not q: continue
-                resp=orch.run(q)
+                resp: object = orch.run(q)
                 print(f"\nCevap:\n{resp}")
                 print("-" * 50)
             except KeyboardInterrupt:

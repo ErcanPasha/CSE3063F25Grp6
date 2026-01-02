@@ -7,9 +7,7 @@ import com.marmara.rag.core.RagContext;
 import com.marmara.rag.data.JsonChunkStore;
 import com.marmara.rag.data.KeywordIndex;
 import com.marmara.rag.model.Answer;
-import com.marmara.rag.model.Intent;
 import com.marmara.rag.pipeline.impl.*;
-import com.marmara.rag.pipeline.interfaces.*;
 import com.marmara.rag.stage.IPipelineStage;
 import com.marmara.rag.stage.Pipeline;
 import com.marmara.rag.stage.stages.*;
@@ -69,7 +67,8 @@ public class RagOrchestrator {
         String indexPath = resolvePath(config.retriever != null ? config.retriever.indexPath : null);
         String chunkPath = resolvePath(config.retriever != null ? config.retriever.chunkStorePath : null);
 
-        // İndeks dosyası boş olsa bile nesneyi oluşturuyoruz, Retriever içini dolduracak.
+        // İndeks dosyası boş olsa bile nesneyi oluşturuyoruz, Retriever içini
+        // dolduracak.
         KeywordIndex keywordIndex = new KeywordIndex();
         try {
             // Eğer dosya varsa yükle, yoksa boş başlat
@@ -101,12 +100,15 @@ public class RagOrchestrator {
     }
 
     private String resolvePath(String path) {
-        if (path == null || path.isEmpty()) return null;
+        if (path == null || path.isEmpty())
+            return null;
         File p = new File(path);
-        if (p.isAbsolute()) return path;
+        if (p.isAbsolute())
+            return path;
         File cfgFile = new File(configPath);
         File baseDir = cfgFile.getParentFile();
-        if (baseDir == null) return path;
+        if (baseDir == null)
+            return path;
         return new File(baseDir, path).getPath();
     }
 }

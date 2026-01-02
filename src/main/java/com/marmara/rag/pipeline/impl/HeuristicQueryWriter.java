@@ -3,6 +3,7 @@ package com.marmara.rag.pipeline.impl;
 import com.marmara.rag.model.Intent;
 import com.marmara.rag.pipeline.interfaces.IQueryWriter;
 import com.marmara.rag.data.KeywordIndex;
+import com.marmara.rag.data.IndexEntry; // BU IMPORTU EKLEMELİSİN
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.File;
 import java.io.IOException;
@@ -15,12 +16,8 @@ public class HeuristicQueryWriter implements IQueryWriter {
     private int maxTerms;
 
     public HeuristicQueryWriter(Set<String> stopwords, Map<Intent, Set<String>> intentBoosters, int maxTerm) {
-        this.stopwords = (stopwords != null)
-                ? new HashSet<>(stopwords)
-                : new HashSet<>();
-        this.intentBoosters = (intentBoosters != null)
-                ? intentBoosters
-                : new HashMap<>();
+        this.stopwords = (stopwords != null) ? new HashSet<>(stopwords) : new HashSet<>();
+        this.intentBoosters = (intentBoosters != null) ? intentBoosters : new HashMap<>();
         this.maxTerms = maxTerm;
     }
 
@@ -34,16 +31,14 @@ public class HeuristicQueryWriter implements IQueryWriter {
             unique.addAll(intentBoosters.get(intent));
         }
 
-        // Tokenize the question
+        // Tokenize
         String[] tokens = question.toLowerCase().split("\\W+");
 
         for (String token : tokens) {
             token = token.trim();
-
             if (token.length() <= 1 || stopwords.contains(token))
                 continue;
 
-            // Optional basic stemming
             token = simpleStem(token);
             unique.add(token);
         }
@@ -57,13 +52,12 @@ public class HeuristicQueryWriter implements IQueryWriter {
             count++;
         }
 
-        // Write terms to the keyword_index.json file
+        // Write to JSON (Mevcut yapıyı koruyoruz)
         writeToJsonFile(result);
 
         return result;
     }
 
-    // Simple stemming method for token simplification
     private String simpleStem(String token) {
         if (token.endsWith("ing") && token.length() > 4)
             return token.substring(0, token.length() - 3);
@@ -74,22 +68,30 @@ public class HeuristicQueryWriter implements IQueryWriter {
         return token;
     }
 
-    // Write the query terms to the keyword_index.json file
+    // --- DÜZELTİLEN KISIM BURASI ---
     private void writeToJsonFile(List<String> terms) {
         KeywordIndex index = new KeywordIndex();
 
-        // Add terms to the index (assuming we have a method to add terms to the index)
         for (String term : terms) {
-            index.addTerm(term); // Assume there's a method to add terms to the index
+            // HATA ÇÖZÜMÜ:
+            // KeywordIndex bizden bir 'IndexEntry' bekliyor.
+            // Sorgu kelimelerinin DocID'si olmadığı için "QUERY_LOG" gibi sahte bir ID
+            // veriyoruz.
+
+            IndexEntry dummyEntry = new IndexEntry("QUERY_LOG", 0, 1);
+
+            // Artık metodun istediği 2 parametreyi de veriyoruz.
+            index.addEntry(term, dummyEntry);
         }
 
-        // Get the project root directory dynamically
-        String projectRoot = System.getProperty("user.dir"); // Get the current directory
+        String projectRoot = System.getProperty("user.dir");
         String metadataPath = projectRoot + File.separator + "metadata" + File.separator + "keyword_index.json";
 
-        // Write to the keyword_index.json file
         ObjectMapper objectMapper = new ObjectMapper();
         File file = new File(metadataPath);
+
+        // Klasör yoksa oluştur (Hata almamak için güvenlik önlemi)
+        file.getParentFile().mkdirs();
 
         try {
             objectMapper.writeValue(file, index);

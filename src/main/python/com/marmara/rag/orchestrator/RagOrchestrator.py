@@ -1,63 +1,41 @@
-from typing import Optional, List
+from typing import Optional
 from com.marmara.rag.stage.Pipeline import Pipeline
 from com.marmara.rag.stage.RagContext import RagContext
 from com.marmara.rag.data.QueryCache import QueryCache
-# Yeni import (Opsiyonel tip belirtimi icin)
-# from com.marmara.rag.pipeline.impl.RuleQueryDecomposer import RuleQueryDecomposer
 
 class RagOrchestrator:
     """
-    Orchestrates the full RAG pipeline with QueryCache and QueryDecomposer support.
+    Orchestrates the full RAG pipeline.
+    QueryDecomposer removed for simpler execution.
     """
 
-    def __init__(self, pipeline: Pipeline, cache: Optional[QueryCache] = None, decomposer = None):
+    def __init__(self, pipeline: Pipeline, cache: Optional[QueryCache] = None):
         self.pipeline: Pipeline = pipeline
         self.cache: Optional[QueryCache] = cache
-        self.decomposer: object = decomposer # RuleQueryDecomposer nesnesi
+        # Decomposer parametresi ve değişkeni kaldırıldı.
 
     def run(self, question: str) -> Optional[str]:
         """
-        Executes the pipeline. Handles caching and query decomposition loops.
+        Executes the pipeline for a single question.
         """
-        # 1. Onbellek kontrolü
+        # 1. Önbellek (Cache) Kontrolü
         if self.cache:
-            cached_answer=self.cache.get_answer(question)
+            cached_answer = self.cache.get_answer(question)
             if cached_answer:
                 print(f"[CACHE] Sonuc onbellekten getirildi.")
                 return cached_answer
 
-        # 2. Decomposer Kontrolu (Soru Parçalama)
-        sub_questions: List[object] = [question]
-        if self.decomposer:
-            # Soruyu alt bilesenlerine ayir
-            sub_questions=self.decomposer.decompose(question)
-            if len(sub_questions) > 1:
-                print(f"[ORCHESTRATOR] Soru {len(sub_questions)} parcaya bolundu: {sub_questions}")
-
-        # 3. Pipeline Calistirma (Dongu)
-        final_answers: List[object] = []
+        # 2. Pipeline Çalıştırma (Parçalama yok, tek sefer çalışır)
+        print(f"[ORCHESTRATOR] Soru işleniyor: {question}")
         
-        for sub_q in sub_questions:
-            context=RagContext(sub_q)
-            self.pipeline.execute(context)
-            
-            ans=context.get_answer()
-            if ans:
-                final_answers.append(ans)
+        context = RagContext(question)
+        self.pipeline.execute(context)
+        
+        # Cevabı al
+        final_answer = context.get_answer()
 
-        # 4. Cevaplari Birlestirme (Merge)
-        if not final_answers:
-            full_response: Optional[object] = None
-        elif len(final_answers) == 1:
-            full_response: object = final_answers[0]
-        else:
-            # Birden fazla cevap varsa bunlari anlamli sekilde birlestir
-            full_response: str = "Bu soru birden fazla kısımdan oluşmaktadır:\n"
-            for idx, ans in enumerate(final_answers, 1):
-                full_response += f"\n--- Kısım {idx} (Soru: {sub_questions[idx-1]}) ---\n{ans}\n"
+        # 3. Sonucu Önbelleğe Kaydetme
+        if self.cache and final_answer:
+            self.cache.put_answer(question, final_answer)
 
-        # 5. Sonucu onbellege kaydetme (Orijinal soru anahtariyla)
-        if self.cache and full_response:
-            self.cache.put_answer(question, full_response)
-
-        return full_response
+        return final_answer
