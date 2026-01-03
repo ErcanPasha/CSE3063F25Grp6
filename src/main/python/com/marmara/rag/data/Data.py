@@ -9,7 +9,6 @@ from typing import Dict, List, Optional, Any, Tuple
 from com.marmara.rag.model.chunk import Chunk
 
 # --- KEYWORD INDEX SINIFLARI ---
-
 class IndexEntry:
     """
     Python version of IndexEntry with type hints.
@@ -27,10 +26,6 @@ class IndexEntry:
             "chunkId": self.chunk_id,
             "count": self.count
         }
-
-
-# JsonChunkStore ve IndexEntry aynı kalabilir.
-# KeywordIndex sınıfını aşağıdakiyle güncelle:
 
 class KeywordIndex:
     """
@@ -113,9 +108,7 @@ class KeywordIndex:
             with open(self.path, "w", encoding="utf-8") as f:
                 json.dump(output, f, ensure_ascii=False, indent=2)        
 
-
-# ... (Önceki importlar ve KeywordIndex sınıfı aynı kalabilir) ...
-
+# --- CHUNK STORE SINIFI ---
 class JsonChunkStore:
     """
     Loads and stores Chunk objects from a JSON file.
@@ -177,7 +170,7 @@ class JsonChunkStore:
         except Exception as e:
             raise RuntimeError(f"JsonChunkStore yüklenemedi: {path}") from e
 
-# UnifiedIndex.py (Sadece ID ve Vektör)
+# --- UNIFIED INDEX SINIFI ---
 import json
 import os
 from typing import Dict, List, Any
