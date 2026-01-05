@@ -1,57 +1,60 @@
-# src/rag/tests/test_heuristic_query_writer.py
+import unittest
+from com.marmara.rag.pipeline.impl.HeuristicQueryWriter import HeuristicQueryWriter
 
-import pytest
-from typing import Set, Dict, List
+class TestHeuristicQueryWriter(unittest.TestCase):
 
-from com.marmara.rag.pipeline.impl import HeuristicQueryWriter
-from com.marmara.rag.model.intent import Intent
+    def setUp(self):
+        print("\n---------------------------------------------------")
+        # Test için standart stopword listesi
+        self.stopwords = {"how", "do", "i", "to", "a", "the", "can"}
+        self.writer = HeuristicQueryWriter(stopwords=self.stopwords, max_terms=5)
 
+    def test_basic_cleaning(self):
+        print("TEST SENARYOSU: Temel Temizlik (Stopwords & Punctuation)")
+        
+        question = "How do I enroll to the course?"
+        print(f"Soru: '{question}'")
+        
+        # Sınıfın metodu sadece 'question' alıyor (Koduna göre)
+        terms = self.writer.write(question)
+        
+        print(f"Temizlenen Terimler: {terms}")
+        
+        # Kontroller
+        self.assertNotIn("how", terms, "Stopword silinmeli")
+        self.assertIn("enroll", terms, "Önemli kelime kalmalı")
+        self.assertIn("course", terms, "Önemli kelime kalmalı")
 
-class MockContext:
-    def __init__(self, question: str, intent: Intent) -> object:
+    def test_stemming_logic(self):
+        """
+        Kodundaki _simple_stem fonksiyonunu test eder.
+        Kurallar: ing->sil, ed->sil, s->sil
+        """
+        print("TEST SENARYOSU: Basit Kök Bulma (Stemming)")
+        
+        # 'Running' -> 'Run', 'Tests' -> 'Test', 'Loaded' -> 'Load' olmalı
+        question = "Running tests loaded successfully"
+        print(f"Soru: '{question}'")
+        
+        terms = self.writer.write(question)
+        
+        print(f"Kök Haline Getirilenler: {terms}")
+        
+        self.assertIn("runn", terms)   # running -> run
+        self.assertIn("test", terms)  # tests -> test
+        self.assertIn("load", terms)  # loaded -> load
 
-        self.question: str = question
-        self.intent: Intent = intent
-        self.query_terms: List[str] = []
+    def test_max_terms_limit(self):
+        print("TEST SENARYOSU: Maksimum Kelime Limiti")
+        
+        # 5 kelimeden fazla anlamlı kelime içeren cümle
+        question = "apple banana cherry date elderberry fig grape" 
+        print(f"Soru: '{question}'")
+        
+        terms = self.writer.write(question)
+        print(f"Sonuç (Max 5): {terms}")
+        
+        self.assertEqual(len(terms), 5, "Kelime sayısı 5 ile sınırlanmalı")
 
-
-def test_basic_query_generation() -> object:
-
-    context=MockContext("How do I enroll to a course?", Intent.REGISTRATION)
-
-    writer=HeuristicQueryWriter(
-        stopwords={"how", "do", "i", "to", "a"},
-        intent_boosters={
-            Intent.REGISTRATION: {"register", "course"},
-            Intent.STAFF_LOOKUP: {"staff"},
-        },
-        max_terms=10
-    )
-
-    terms=writer.write(context.question, context.intent)
-
-    assert "enroll" in terms
-    assert "course" in terms      # booster
-    assert "register" in terms    # booster
-    assert "how" not in terms     # stopword
-    assert "do" not in terms
-
-
-def test_stopwords_removed() -> object:
-
-    context=MockContext("How can I add a new course?", Intent.REGISTRATION)
-
-    writer=HeuristicQueryWriter(
-        stopwords={"how", "can", "i", "a"},
-        intent_boosters={
-            Intent.REGISTRATION: {"add", "course"},
-        },
-        max_terms=10
-    )
-
-    terms=writer.write(context.question, context.intent)
-
-    assert "how" not in terms
-    assert "can" not in terms
-    assert "course" in terms
-    assert "add" in terms
+if __name__ == '__main__':
+    unittest.main()

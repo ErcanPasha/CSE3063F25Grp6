@@ -22,4 +22,4 @@ __pycache__/
 env/
 venv/
 
-query_cache.json
+metadata/query_cache.json

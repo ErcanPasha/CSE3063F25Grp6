@@ -12,19 +12,10 @@ class TestKeywordIndexer(unittest.TestCase):
     def setUp(self) -> object:
 
         """Her testten önce çalışacak ortak hazırlıklar."""
-<<<<<<< HEAD
         self.mock_keyword_index = MagicMock()
         self.mock_chunk_store = MagicMock()
         
         self.indexer = KeywordIndexer(
-=======
-        # 1. Bağımlılıkları Mockla
-        self.mock_keyword_index=MagicMock()
-        self.mock_chunk_store=MagicMock()
-        
-        # 2. Test edilen sınıfı başlat
-        self.indexer=KeywordIndexer(
->>>>>>> d062c0e0958d57ac54477e33ab12a94009f29e13
             self.mock_keyword_index, 
             self.mock_chunk_store
         )
@@ -35,15 +26,8 @@ class TestKeywordIndexer(unittest.TestCase):
         Senaryo: Store'da geçerli bir chunk var.
         Beklenen: Kelimelerin ayrıştırılması, sayılarak index'e eklenmesi ve save çağrısı.
         """
-<<<<<<< HEAD
         chunk_text = "Kalem masa kalem kitap" 
         mock_chunk = MagicMock()
-=======
-        # --- Hazırlık ---
-        # "kalem" kelimesi 2 kez, "kitap" 1 kez geçiyor.
-        chunk_text: str = "Kalem masa kalem kitap" 
-        mock_chunk=MagicMock()
->>>>>>> d062c0e0958d57ac54477e33ab12a94009f29e13
         mock_chunk.text = chunk_text
         mock_chunk.doc_id = "doc_1"
         mock_chunk.chunk_id = 101
