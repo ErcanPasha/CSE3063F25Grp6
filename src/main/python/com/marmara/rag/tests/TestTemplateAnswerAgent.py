@@ -43,7 +43,7 @@ class TestTemplateAnswerAgent(unittest.TestCase):
 
         self.agent.answer(self.context)
 
-        # Kontroller
+        # Checks
         self.assertIsNotNone(self.context.answer)
         
         expected_part = "Marmara Üniversitesi 1883 yılında kurulmuştur."
@@ -56,8 +56,8 @@ class TestTemplateAnswerAgent(unittest.TestCase):
 
     def test_answer_no_hits(self):
         """
-        Senaryo: Hiç doküman bulunamamış (hits listesi boş).
-        Beklenen: Standart 'Bulunamadı' mesajının dönülmesi.
+        Senaryo: Hit list is empty
+        Beklenen: Return Standart 'Not Found' massage .
         """
         # 1. Context boş liste ile geliyor
         self.context.ranked_hits = []
@@ -72,9 +72,5 @@ class TestTemplateAnswerAgent(unittest.TestCase):
         # Sadece metni kontrol etmek yeterlidir.
         self.assertEqual(self.context.answer.text, expected_msg)
         
-        # HATA VEREN SATIR KALDIRILDI:
-        # self.assertEqual(len(self.context.answer.hits), 0) 
-        # (Answer sınıfının iç yapısını bilmediğimiz için bu satır gereksiz risk yaratıyordu)
-
 if __name__ == "__main__":
     unittest.main()
